@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="コーヒーについて自由に記録するメモ帳">
+<title>コーヒーのメモ帳</title>
+<style>
+:root {
+  --coffee: #543b2e; --coffee-light: #80604b; --cream: #f6f1e9;
+  --paper: #fffdf9; --accent: #c8a47c; --text: #332a25;
+  --muted: #756b63; --border: #e7ddd1; --shadow: 0 8px 28px rgba(65,45,30,.07);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 95px; }
+body { margin: 0; color: var(--text); background: var(--cream); font-family: system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif; line-height: 1.8; }
+a { color: inherit; }
+header { position: sticky; top: 0; z-index: 10; background: rgba(255,253,249,.96); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+.header-inner { max-width: 1100px; margin: auto; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.brand { text-decoration: none; font-weight: 800; letter-spacing: .04em; color: var(--coffee); white-space: nowrap; }
+nav { display: flex; gap: 8px; overflow-x: auto; padding: 3px 0; }
+nav a { font-size: .82rem; text-decoration: none; white-space: nowrap; padding: 5px 10px; border-radius: 999px; color: var(--muted); }
+nav a:hover,nav a:focus-visible { background: var(--cream); color: var(--coffee); }
+main { max-width: 900px; margin: 0 auto; padding: 30px 22px 70px; }
+.hero { background: linear-gradient(135deg,#e8dccb,#f8f2e9); border: 1px solid #ded0bf; border-radius: 24px; padding: 48px 36px; margin-bottom: 26px; text-align: center; }
+.eyebrow { color: var(--coffee-light); font-size: .78rem; font-weight: 700; letter-spacing: .18em; }
+h1 { color: var(--coffee); font-size: clamp(2rem,6vw,3rem); line-height: 1.3; margin: 8px 0 14px; }
+section { background: var(--paper); border: 1px solid var(--border); border-radius: 18px; padding: 28px 30px; margin: 20px 0; box-shadow: var(--shadow); min-height: 180px; }
+h2 { margin: 0 0 18px; color: var(--coffee); font-size: 1.35rem; display: flex; gap: 12px; align-items: baseline; }
+h2 .num { color: var(--accent); font-size: .85rem; letter-spacing: .08em; }
+.blank { min-height: 100px; }
+footer { text-align: center; padding: 25px 22px; color: var(--muted); font-size: .86rem; }
+.back-top { display: inline-block; margin-top: 10px; color: var(--coffee-light); }
+@media (max-width:650px) {
+ .header-inner { flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 16px; }
+ nav { width: 100%; } main { padding: 20px 14px 50px; }
+ .hero { padding: 32px 20px; border-radius: 18px; } section { padding: 22px 18px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header id="top"><div class="header-inner">
+<a class="brand" href="#top">コーヒーのメモ帳</a>
+<nav aria-label="ページ内ナビゲーション">
+<a href="#memo01">01</a><a href="#memo02">02</a><a href="#memo03">03</a><a href="#memo04">04</a><a href="#memo05">05</a><a href="#memo06">06</a>
+</nav>
+</div></header>
+<main>
+<div class="hero"><div class="eyebrow">COFFEE KNOWLEDGE</div>
+<h1>コーヒーのメモ帳</h1>
+</div>
+
+<section id="memo01">
+<h2><span class="num">01</span></h2>
+<a class="lecture-link" href="memo/decaf-guide.html">
+  <span>デカフェについて</span>
+  <span class="arrow">→</span>
+</section>
+
+<section id="memo02">
+<h2><span class="num">02</span></h2>
+<div class="blank"></div>
+</section>
+
+<section id="memo03">
+  <h2><span class="num">03</span></h2>
+  <div class="blank"></div>
+</section>
+
+<section id="memo04">
+  <h2><span class="num">04</span></h2>
+  <div class="blank"></div>
+</section>
+
+<section id="memo05">
+  <h2><span class="num">05</span></h2>
+  <div class="blank"></div>
+</section>
+
+<section id="memo06">
+  <h2><span class="num">06</span></h2>
+  <div class="blank"></div>
+</section>
+
+</main>
+<footer><p>コーヒーのメモ帳</p><a class="back-top" href="#top">ページ上部へ戻る ↑</a></footer>
+</body>
+</html>
