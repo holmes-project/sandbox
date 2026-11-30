@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBのテーブル設計ってなに？</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME — 色やフォントはここを変えるだけで全体が変わる
+   =========================================== */
+:root{
+  --stage-bg:#05070c;
+  --slide-bg:#0a0e16;
+  --panel:#111827;
+  --panel-2:#0c1220;
+  --line:#243049;
+  --text:#eef3ff;
+  --muted:#8c99b5;
+  --accent:#4fe3f0;   /* テーブル設計（主役） */
+  --mem:#5aa2ff;      /* 会員 */
+  --ord:#f4d03f;      /* 注文 */
+  --prd:#ff7ab6;      /* 商品 */
+  --pk:#ffb547;       /* 主キー */
+  --fk:#2ee6a8;       /* 外部キー */
+  --ng:#ff6b6b;
+  --font-display:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;
+  --font-body:'Zen Kaku Gothic New','Noto Sans CJK JP',sans-serif;
+  --font-code:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}
+}
+
+/* ===========================================
+   BACKGROUND
+   =========================================== */
+.slide{font-family:var(--font-body);color:var(--text)}
+.bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(700px 300px at 960px 230px, rgba(79,227,240,.07), transparent 70%),
+    radial-gradient(700px 500px at 1250px 700px, rgba(79,227,240,.05), transparent 70%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px;}
+
+/* ===========================================
+   HEADER
+   =========================================== */
+.header{position:absolute;left:90px;top:40px;right:90px;display:flex;justify-content:space-between;align-items:flex-end}
+.kicker{font-family:var(--font-code);font-size:22px;letter-spacing:.18em;color:var(--accent);margin-bottom:8px}
+.kicker span{color:var(--muted)}
+h1.title{font-family:var(--font-display);font-weight:400;font-size:62px;line-height:1.05}
+h1.title em{font-style:normal;color:var(--accent)}
+.btn{font-family:var(--font-body);font-weight:700;font-size:22px;color:var(--text);background:#141c2c;border:1.5px solid var(--line);border-radius:999px;padding:12px 24px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+
+/* ===========================================
+   HERO — テーブル設計をひとことで
+   =========================================== */
+.hero{position:absolute;left:90px;right:90px;top:176px;height:112px;border-radius:20px;background:linear-gradient(90deg,#0c2226,#121827 60%);border:2px solid rgba(79,227,240,.6);display:flex;align-items:center;padding:0 32px;gap:30px}
+.hero-l{flex:none;display:flex;flex-direction:column;gap:6px}
+.hero-l .lb{font-size:17px;font-weight:900;color:#06161a;background:var(--accent);border-radius:7px;padding:3px 11px;align-self:flex-start}
+.hero-l .eq{font-family:var(--font-display);font-size:34px;color:var(--accent);line-height:1}
+.hero-msg{flex:1;font-size:29px;font-weight:900;line-height:1.42}
+.hero-msg mark{background:linear-gradient(transparent 62%,rgba(79,227,240,.38) 62%);color:#fff;padding:0 2px}
+.hero-msg small{display:block;font-size:16px;color:var(--muted);font-weight:700}
+.hero-r{flex:none;border-radius:12px;background:#0c1220;border:1.5px solid #2a3858;padding:10px 18px;font-size:16px;font-weight:700;line-height:1.6;color:var(--muted)}
+.hero-r b{color:#fff}
+
+/* ===========================================
+   WHY — テーブル設計が必要な理由
+   =========================================== */
+.why{position:absolute;left:90px;top:308px;width:560px;height:736px;border-radius:20px;background:var(--panel);border:1.5px solid var(--line);padding:18px 20px}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sh i{font-style:normal;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#06161a;font-family:var(--font-display);font-size:17px;display:flex;align-items:center;justify-content:center}
+.sh b{font-size:25px;font-weight:900}
+.sh span{font-size:15px;color:var(--muted);font-weight:700}
+.rs{display:flex;flex-direction:column;gap:10px}
+.r{border-radius:14px;background:#0c1220;border:1.5px solid #222d45;padding:12px 16px;display:flex;gap:14px;transition:border-color .35s,background .35s}
+.r.on{border-color:var(--accent);background:#0c1d22}
+.r .ic{flex:none;width:50px;height:50px;border-radius:12px;background:#122533;display:flex;align-items:center;justify-content:center;font-size:26px}
+.r b{display:block;font-size:20px;font-weight:900;line-height:1.3}
+.r p{font-size:15.5px;font-weight:700;color:#c9d4ee;line-height:1.55;margin-top:3px}
+.r p em{font-style:normal;color:var(--accent)}
+.where{margin-top:12px;border-radius:12px;border:1.5px dashed #33415f;padding:10px 14px;font-size:15px;font-weight:700;color:var(--muted);line-height:1.6}
+.where b{color:#fff}
+
+/* ===========================================
+   EXAMPLE — 例：ネットショップ
+   =========================================== */
+.ex{position:absolute;left:680px;top:308px;width:1150px;height:736px;border-radius:20px;background:var(--panel);border:1.5px solid var(--line);padding:18px 22px}
+.steps{display:flex;gap:8px;margin-bottom:14px}
+.st{flex:1;border-radius:10px;background:#0c1220;border:1.5px solid #26324c;padding:7px 10px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.st b{display:block;font-size:16px;font-weight:900;color:var(--muted)}
+.st small{font-size:12.5px;font-weight:700;color:#5c6884}
+.st:hover{border-color:var(--accent)}
+.st.on{border-color:var(--accent);background:#0c1d22}
+.st.on b{color:#fff}
+.st.done b{color:var(--accent)}
+.st .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--accent)}
+.st.on .bar{animation:bar var(--dur) linear forwards}
+.paused .st.on .bar{animation-play-state:paused}
+@keyframes bar{to{width:100%}}
+
+.canvas{position:absolute;left:22px;right:22px;top:136px;height:476px}
+.view{position:absolute;inset:0;transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.view.hide{opacity:0;transform:translateY(12px);pointer-events:none}
+
+/* 設計なしの表 */
+.bad-h{font-size:19px;font-weight:900;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.bad-h .x{font-size:14px;font-weight:900;color:#fff;background:var(--ng);border-radius:6px;padding:2px 9px}
+.bt{width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;border:1.5px solid #2f3d5c}
+.bt th,.bt td{font-size:16px;font-weight:700;padding:9px 10px;text-align:left;border-bottom:1px solid #1f2a40;white-space:nowrap}
+.bt th{background:#16202f;color:var(--muted);font-size:14.5px}
+.bt tr:last-child td{border-bottom:none}
+.bt td.dup{background:rgba(255,107,107,.16);color:#ffc9c9}
+.bt td.dup2{background:rgba(255,122,182,.14);color:#ffc2dc}
+.bt td.bad{background:rgba(255,107,107,.4);color:#fff;box-shadow:inset 0 0 0 2px var(--ng)}
+.probs{margin-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.pb{border-radius:12px;background:#1a1013;border:1.5px solid rgba(255,107,107,.4);padding:10px 14px;font-size:15.5px;font-weight:700;line-height:1.55}
+.pb b{display:block;color:var(--ng);font-size:17px;margin-bottom:2px}
+
+/* 設計ありの表（ER図風） */
+.ent{position:absolute;top:0;border-radius:14px;background:#0c1220;border:2px solid var(--c);overflow:hidden;opacity:0;transform:scale(.92);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.good .ent{opacity:1;transform:none}
+.good .ent:nth-child(2){transition-delay:.12s}.good .ent:nth-child(3){transition-delay:.24s}
+.e-mem{left:0;width:330px;--c:var(--mem)}
+.e-ord{left:382px;width:342px;--c:var(--ord)}
+.e-prd{left:776px;width:330px;--c:var(--prd)}
+.ent h4{font-size:20px;font-weight:900;padding:9px 14px;background:color-mix(in srgb,var(--c) 20%,#0c1220);display:flex;justify-content:space-between;align-items:baseline}
+.ent h4 small{font-family:var(--font-code);font-size:14px;color:var(--muted)}
+.col{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-top:1px solid #1f2a40;font-size:16.5px;font-weight:700;transition:background .35s}
+.col .nm{font-family:var(--font-code);font-size:15.5px;flex:1;white-space:nowrap}
+.col .ja{font-size:13px;color:var(--muted);font-weight:700;margin-left:6px;font-family:var(--font-body)}
+.col .ty,.col .rq{font-family:var(--font-code);font-size:13px;font-weight:700;padding:2px 7px;border-radius:5px;opacity:0;transform:translateX(8px);transition:all .4s var(--ease)}
+.col .ty{background:#1b2538;color:#c9d4ee}
+.col .rq{background:rgba(255,107,107,.15);color:#ffb3b3}
+.t-types .col .ty,.t-types .col .rq{opacity:1;transform:none}
+.col .key{flex:none;width:0;overflow:hidden;font-size:13px;font-weight:900;border-radius:5px;transition:all .4s var(--ease);white-space:nowrap;text-align:center}
+.t-pk .col.pk .key{width:42px;padding:2px 0;background:var(--pk);color:#1a1205}
+.t-pk .col.pk{background:rgba(255,181,71,.1)}
+.t-fk .col.fk .key{width:42px;padding:2px 0;background:var(--fk);color:#04140f}
+.t-fk .col.fk{background:rgba(46,230,168,.1)}
+.data{border-top:2px solid #2a3858;max-height:0;overflow:hidden;transition:max-height .6s var(--ease)}
+.t-rows .data{max-height:140px}
+.data table{width:100%;border-collapse:collapse}
+.data td{font-size:14.5px;font-weight:700;padding:5px 10px;border-top:1px solid #1a2438;color:#d7def0;white-space:nowrap}
+.data td.k{font-family:var(--font-code);color:var(--pk)}
+.data td.f{font-family:var(--font-code);color:var(--fk)}
+.data td.upd{background:rgba(79,227,240,.25);color:#fff}
+svg.links{position:absolute;inset:0;width:1106px;height:476px;max-width:none;max-height:none;pointer-events:none;overflow:visible}
+svg.links path{fill:none;stroke:var(--fk);stroke-width:3;stroke-dasharray:500;stroke-dashoffset:500;transition:stroke-dashoffset .9s var(--ease)}
+.t-fk svg.links path{stroke-dashoffset:0}
+svg.links text{fill:var(--fk);font-family:var(--font-body);font-weight:900;font-size:14px;opacity:0;transition:opacity .4s .5s}
+.t-fk svg.links text{opacity:1}
+.legend{position:absolute;left:0;right:0;bottom:0;display:flex;gap:18px;font-size:15px;font-weight:700;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{font-style:normal;font-size:12.5px;font-weight:900;border-radius:5px;padding:2px 7px}
+
+/* 説明 */
+.caption{position:absolute;left:22px;right:22px;bottom:18px;height:92px;border-radius:14px;background:#0c1a1f;border:1.5px solid rgba(79,227,240,.35);display:flex;align-items:center;gap:18px;padding:0 22px}
+.cap-no{flex:none;width:50px;height:50px;border-radius:50%;background:var(--accent);color:#06161a;font-family:var(--font-display);font-size:24px;display:flex;align-items:center;justify-content:center}
+.cap-tx{font-size:21px;font-weight:700;line-height:1.45;transition:opacity .25s}
+.cap-tx b{color:var(--accent);font-weight:900}
+.cap-tx.fade{opacity:0}
+
+/* ===========================================
+   ENTRANCE
+   =========================================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .d1{transition-delay:.05s}.slide.visible .d2{transition-delay:.2s}
+.slide.visible .d3{transition-delay:.35s}.slide.visible .d4{transition-delay:.5s}
+
+/* ===========================================
+   INLINE EDITING
+   =========================================== */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;width:44px;height:44px;border-radius:50%;border:1px solid #33415f;background:#141c2c;color:#fff;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:var(--accent);color:#06161a}
+body.editing [data-edit]{outline:1.5px dashed rgba(79,227,240,.6);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="編集モード (E)">✏️</button>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<section class="slide active visible" id="slide">
+  <div class="bg"></div>
+
+  <!-- === HEADER === -->
+  <header class="header reveal d1">
+    <div>
+      <div class="kicker" data-edit>TABLE DESIGN <span>／ データベースの「設計図」づくり</span></div>
+      <h1 class="title" data-edit>DBの<em>テーブル設計</em>ってなに？</h1>
+    </div>
+    <button class="btn" id="btnPlay">⏸ 一時停止</button>
+  </header>
+
+  <!-- === HERO === -->
+  <div class="hero reveal d2">
+    <div class="hero-l"><span class="lb">ひとことで言うと</span><span class="eq">テーブル設計 ＝</span></div>
+    <div class="hero-msg" data-edit>データを<mark>「どの表に・どんな列で・どんな型で」</mark>保存するか<br>前もって決める、データベースの<mark>設計図</mark>づくり</div>
+    <div class="hero-r" data-edit>たとえるなら<br><b>本棚の仕切り</b>を先に決めること<br>→ どこに何があるか迷わない</div>
+  </div>
+
+  <!-- === WHY === -->
+  <div class="why reveal d3">
+    <div class="sh"><i>1</i><b>なぜ必要？</b><span>設計しないと困ること</span></div>
+    <div class="rs" id="reasons">
+      <div class="r" data-s="0"><span class="ic">🔁</span><div><b>同じデータの重複をなくす</b><p data-edit>同じ住所を何度も書かずにすむ。<br><em>入力の手間・保存する量</em>が減る</p></div></div>
+      <div class="r" data-s="4"><span class="ic">⚖️</span><div><b>データの食い違いを防ぐ</b><p data-edit>情報は1か所だけ。<em>1か所直せば全部に反映</em>され、<br>「どっちが正しい？」が起きない</p></div></div>
+      <div class="r" data-s="2"><span class="ic">🛡️</span><div><b>まちがったデータを入れさせない</b><p data-edit>型や必須を決めておくと、<em>価格に文字</em>や<br><em>名前が空っぽ</em>などを防げる</p></div></div>
+      <div class="r" data-s="1"><span class="ic">🔍</span><div><b>探しやすく・速く・使いやすい</b><p data-edit>まとまりごとに表があるので、<br>SQLで<em>必要なデータをすぐ取り出せる</em></p></div></div>
+      <div class="r" data-s="3"><span class="ic">🏗️</span><div><b>後から直すのは大変</b><p data-edit>家の<em>土台</em>と同じ。データが入った後の<br>作り直しは手間もリスクも大きい</p></div></div>
+    </div>
+    <div class="where" data-edit>📐 開発の工程では、<b>基本設計の「データ設計」</b>で表と項目を決め、<b>詳細設計の「テーブル定義」</b>で型や長さまで決めます。</div>
+  </div>
+
+  <!-- === EXAMPLE === -->
+  <div class="ex reveal d4" id="ex">
+    <div class="sh"><i>2</i><b>例：ネットショップの注文データ</b><span>手順をクリックで切り替え</span></div>
+    <div class="steps" id="steps"></div>
+
+    <div class="canvas" id="canvas">
+      <!-- 設計なし -->
+      <div class="view" id="vBad">
+        <div class="bad-h"><span class="x">設計なし</span>1つの表に、なんでも書いてしまうと…</div>
+        <table class="bt">
+          <tr><th>注文日</th><th>会員名</th><th>メール</th><th>住所</th><th>商品名</th><th>価格</th><th>個数</th></tr>
+          <tr><td>11/01</td><td class="dup">田中</td><td class="dup">tanaka@…</td><td class="dup">東京都港区</td><td class="dup2">傘</td><td class="dup2">550</td><td>1</td></tr>
+          <tr><td>11/05</td><td class="dup">田中</td><td class="dup">tanaka@…</td><td class="bad">神奈川県横浜市</td><td>長靴</td><td>2980</td><td>1</td></tr>
+          <tr><td>11/08</td><td>佐藤</td><td>sato@…</td><td>大阪府大阪市</td><td class="dup2">傘</td><td class="dup2">550</td><td>2</td></tr>
+        </table>
+        <div class="probs">
+          <div class="pb"><b>🔁 重複だらけ</b>注文のたびに、田中さんの名前・メール・住所を毎回書く</div>
+          <div class="pb"><b>⚖️ 食い違う</b>引っ越しで1行だけ直した結果、田中さんの住所が2つに…</div>
+          <div class="pb"><b>🗑️ 消えてしまう</b>佐藤さんの注文を消すと、佐藤さんの会員情報まで消える</div>
+        </div>
+      </div>
+
+      <!-- 設計あり -->
+      <div class="view hide" id="vGood">
+        <svg class="links" id="links"></svg>
+        <div class="ent e-mem"><h4>👤 会員 <small>members</small></h4>
+          <div class="col pk" data-c="m-id"><span class="key">主キー</span><span class="nm">id<span class="ja">会員ID</span></span><span class="ty">INT</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">name<span class="ja">氏名</span></span><span class="ty">VARCHAR(50)</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">email<span class="ja">メール</span></span><span class="ty">VARCHAR(254)</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">address<span class="ja">住所</span></span><span class="ty">VARCHAR(200)</span></div>
+          <div class="data"><table>
+            <tr><td class="k">1</td><td>田中</td><td id="addr">東京都港区</td></tr>
+            <tr><td class="k">2</td><td>佐藤</td><td>大阪府大阪市</td></tr>
+          </table></div>
+        </div>
+        <div class="ent e-ord"><h4>🧾 注文 <small>orders</small></h4>
+          <div class="col pk"><span class="key">主キー</span><span class="nm">id<span class="ja">注文ID</span></span><span class="ty">INT</span><span class="rq">必須</span></div>
+          <div class="col fk" data-c="o-mem"><span class="key">外部</span><span class="nm">member_id<span class="ja">会員</span></span><span class="ty">INT</span><span class="rq">必須</span></div>
+          <div class="col fk" data-c="o-prd"><span class="key">外部</span><span class="nm">product_id<span class="ja">商品</span></span><span class="ty">INT</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">quantity<span class="ja">個数</span></span><span class="ty">INT</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">ordered_on<span class="ja">注文日</span></span><span class="ty">DATE</span><span class="rq">必須</span></div>
+          <div class="data"><table>
+            <tr><td class="k">1</td><td class="f">1</td><td class="f">1</td><td>1個</td><td>11/01</td></tr>
+            <tr><td class="k">2</td><td class="f">1</td><td class="f">2</td><td>1個</td><td>11/05</td></tr>
+            <tr><td class="k">3</td><td class="f">2</td><td class="f">1</td><td>2個</td><td>11/08</td></tr>
+          </table></div>
+        </div>
+        <div class="ent e-prd"><h4>☂️ 商品 <small>products</small></h4>
+          <div class="col pk" data-c="p-id"><span class="key">主キー</span><span class="nm">id<span class="ja">商品ID</span></span><span class="ty">INT</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">name<span class="ja">商品名</span></span><span class="ty">VARCHAR(50)</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">price<span class="ja">価格</span></span><span class="ty">INT</span><span class="rq">必須</span></div>
+          <div class="col"><span class="key"></span><span class="nm">stock<span class="ja">在庫数</span></span><span class="ty">INT</span></div>
+          <div class="data"><table>
+            <tr><td class="k">1</td><td>傘</td><td>550円</td></tr>
+            <tr><td class="k">2</td><td>長靴</td><td>2980円</td></tr>
+          </table></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--pk);color:#1a1205">主キー</i>その行を1つに決める番号（重ならない）</span>
+          <span><i style="background:var(--fk);color:#04140f">外部</i>外部キー：ほかの表の主キーを指す</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption"><span class="cap-no" id="capNo">1</span><span class="cap-tx" id="capTx"></span></div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* ===========================================
+   STAGE SCALING
+   =========================================== */
+const stage = document.getElementById('deckStage');
+function fit(){
+  const f = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;
+}
+fit(); addEventListener('resize', fit);
+const $ = id => document.getElementById(id);
+
+/* ===========================================
+   STEPS — 設計の手順（文言はここで編集）
+   cls：右の図に付けるクラス
+   =========================================== */
+const STEPS = [
+  { t:'① 設計しないと', s:'1つの表に全部', cls:'',
+    cap:'設計せずに1つの表へ全部書くと、<b>同じ情報が何度も出てきて</b>、直し忘れで<b>データが食い違い</b>ます。' },
+  { t:'② まとまりに分ける', s:'会員・注文・商品', cls:'',
+    cap:'データを<b>「会員」「注文」「商品」のまとまり</b>ごとに、別々の表（テーブル）に分けます。' },
+  { t:'③ 列と型を決める', s:'型・必須', cls:'t-types',
+    cap:'表ごとに<b>列（項目）</b>と<b>データの型</b>（INT＝整数、VARCHAR＝文字、DATE＝日付）、<b>必須かどうか</b>を決めます。' },
+  { t:'④ 主キーを決める', s:'行を特定する番号', cls:'t-types t-pk',
+    cap:'各表に<b>主キー</b>（会員ID・商品IDなど、重ならない番号）を決めて、どの行かを1つに特定できるようにします。' },
+  { t:'⑤ 表をつなぐ', s:'外部キー', cls:'t-types t-pk t-fk t-rows',
+    cap:'注文表には名前や住所ではなく<b>会員ID・商品ID（外部キー）</b>だけを入れて表をつなぎます。住所が変わっても<b>会員表の1か所を直すだけ</b>！' }
+];
+STEPS.forEach((s, i) => {
+  const d = document.createElement('div'); d.className = 'st';
+  d.innerHTML = `<b>${s.t}</b><small>${s.s}</small><span class="bar"></span>`;
+  d.onclick = () => { show(i); restart(); };
+  $('steps').appendChild(d);
+});
+
+/* ===========================================
+   LINKS — 外部キー → 主キー の線（要素の位置から描く）
+   =========================================== */
+function pos(el){
+  const c = $('canvas').getBoundingClientRect(), r = el.getBoundingClientRect(), f = c.width / 1106;
+  return { l:(r.left-c.left)/f, r:(r.right-c.left)/f, y:(r.top-c.top + r.height/2)/f };
+}
+function drawLinks(){
+  const g = $('vGood'), was = g.classList.contains('hide');
+  const m = pos(document.querySelector('[data-c="m-id"]')), om = pos(document.querySelector('[data-c="o-mem"]'));
+  const p = pos(document.querySelector('[data-c="p-id"]')), op = pos(document.querySelector('[data-c="o-prd"]'));
+  $('links').innerHTML =
+    `<path d="M${om.l} ${om.y} C ${om.l-30} ${om.y}, ${m.r+30} ${m.y}, ${m.r} ${m.y}"/>` +
+    `<path d="M${op.r} ${op.y} C ${op.r+30} ${op.y}, ${p.l-30} ${p.y}, ${p.l} ${p.y}"/>` +
+    `<text x="${(om.l+m.r)/2}" y="${m.y-14}" text-anchor="middle">1 対 多</text>` +
+    `<text x="${(op.r+p.l)/2}" y="${p.y-14}" text-anchor="middle">多 対 1</text>`;
+}
+
+/* ===========================================
+   SHOW / PLAYER
+   =========================================== */
+const DUR = 7000;
+document.documentElement.style.setProperty('--dur', DUR + 'ms');
+let cur = 0, timer = null, playing = true, addrTimer = null;
+function show(i){
+  cur = (i + STEPS.length) % STEPS.length; const s = STEPS[cur];
+  [...$('steps').children].forEach((el, j) => {
+    el.classList.remove('on'); void el.offsetWidth;
+    el.classList.toggle('on', j === cur); el.classList.toggle('done', j < cur);
+  });
+  $('vBad').classList.toggle('hide', cur !== 0);
+  $('vGood').classList.toggle('hide', cur === 0);
+  const g = $('vGood');
+  ['t-types','t-pk','t-fk','t-rows'].forEach(c => g.classList.remove(c));
+  g.classList.remove('good'); void g.offsetWidth;
+  if (cur > 0) g.classList.add('good');
+  s.cls.split(' ').filter(Boolean).forEach(c => g.classList.add(c));
+  // 左の「理由」カードの強調
+  document.querySelectorAll('#reasons .r').forEach(r => r.classList.toggle('on', +r.dataset.s === cur));
+  // 説明
+  $('capNo').textContent = cur + 1;
+  const tx = $('capTx'); tx.classList.add('fade');
+  setTimeout(() => { tx.innerHTML = s.cap; tx.classList.remove('fade'); }, 180);
+  // ⑤：住所変更のデモ（会員表の1か所だけ書き換わる）
+  clearTimeout(addrTimer); $('addr').textContent = '東京都港区'; $('addr').classList.remove('upd');
+  if (cur === 4){
+    addrTimer = setTimeout(() => { $('addr').textContent = '神奈川県横浜市'; $('addr').classList.add('upd'); }, 3200);
+  }
+}
+function restart(){ clearInterval(timer); if (playing) timer = setInterval(() => show(cur + 1), DUR); }
+function setPlaying(v){
+  playing = v; $('slide').classList.toggle('paused', !v);
+  $('btnPlay').textContent = v ? '⏸ 一時停止' : '▶ 再生';
+  restart();
+}
+$('btnPlay').onclick = () => setPlaying(!playing);
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('editing')) return;
+  if (e.key === ' '){ e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'ArrowRight'){ show(cur + 1); restart(); }
+  if (e.key === 'ArrowLeft'){ show(cur - 1); restart(); }
+});
+
+/* ===========================================
+   INLINE EDITING（E キー or 左上ホバー、Ctrl+S で保存）
+   =========================================== */
+(function(){
+  const hz = $('editHotzone'), bt = $('editToggle'); let hide;
+  const sh = () => { clearTimeout(hide); bt.classList.add('show'); };
+  const later = () => { hide = setTimeout(() => bt.classList.remove('show'), 400); };
+  hz.addEventListener('mouseenter', sh); hz.addEventListener('mouseleave', later);
+  bt.addEventListener('mouseenter', sh); bt.addEventListener('mouseleave', later);
+  const toggle = () => {
+    const on = document.body.classList.toggle('editing');
+    bt.classList.toggle('active', on);
+    document.querySelectorAll('[data-edit], .r b, .pb').forEach(el => el.contentEditable = on);
+  };
+  bt.onclick = toggle;
+  addEventListener('keydown', e => {
+    const ed = document.activeElement && document.activeElement.isContentEditable;
+    if ((e.key === 'e' || e.key === 'E') && !ed) toggle();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's'){
+      e.preventDefault();
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'table-design.html'; a.click();
+    }
+  });
+})();
+
+/* 起動：線の位置は表が描かれてから計算 */
+show(0); restart();
+setTimeout(drawLinks, 1200);
+addEventListener('resize', () => setTimeout(drawLinks, 50));
+</script>
+</body>
+</html>

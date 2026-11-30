@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>テーブルの制約ってなに？ 主キー・外部キー・一意性制約</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME — 色やフォントはここを変えるだけで全体が変わる
+   =========================================== */
+:root{
+  --stage-bg:#05070c;
+  --slide-bg:#0a0e16;
+  --panel:#111827;
+  --panel-2:#0c1220;
+  --line:#243049;
+  --text:#eef3ff;
+  --muted:#8c99b5;
+  --accent:#ff9f5a;   /* 制約（主役） */
+  --pk:#ffb547;
+  --fk:#2ee6a8;
+  --ok:#2ee6a8;
+  --ng:#ff6b6b;
+  --font-display:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;
+  --font-body:'Zen Kaku Gothic New','Noto Sans CJK JP',sans-serif;
+  --font-code:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}
+}
+
+/* ===========================================
+   BACKGROUND
+   =========================================== */
+.slide{font-family:var(--font-body);color:var(--text)}
+.bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(600px 300px at 700px 230px, rgba(255,159,90,.07), transparent 70%),
+    radial-gradient(700px 500px at 1340px 700px, rgba(255,159,90,.04), transparent 70%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px;}
+
+/* ===========================================
+   HEADER
+   =========================================== */
+.header{position:absolute;left:90px;top:40px;right:90px;display:flex;justify-content:space-between;align-items:flex-end}
+.kicker{font-family:var(--font-code);font-size:22px;letter-spacing:.18em;color:var(--accent);margin-bottom:8px}
+.kicker span{color:var(--muted)}
+h1.title{font-family:var(--font-display);font-weight:400;font-size:62px;line-height:1.05}
+h1.title em{font-style:normal;color:var(--accent)}
+.btn{font-family:var(--font-body);font-weight:700;font-size:22px;color:var(--text);background:#141c2c;border:1.5px solid var(--line);border-radius:999px;padding:12px 24px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+
+/* ===========================================
+   HERO — 制約 ／ 主キー・外部キー をひとことで
+   =========================================== */
+.hero{position:absolute;left:90px;right:90px;top:176px;height:118px;display:flex;gap:18px}
+.def{border-radius:18px;display:flex;align-items:center;gap:22px;padding:0 26px}
+.def.main{flex:1.05;background:linear-gradient(90deg,#26180c,#121827 70%);border:2px solid rgba(255,159,90,.6)}
+.def.keys{flex:1;background:#101826;border:1.5px solid var(--line)}
+.def .l{flex:none;display:flex;flex-direction:column;gap:6px}
+.def .lb{font-size:16px;font-weight:900;color:#1f1205;background:var(--accent);border-radius:7px;padding:3px 10px;align-self:flex-start}
+.def .eq{font-family:var(--font-display);font-size:34px;color:var(--accent);line-height:1}
+.def p{font-size:26px;font-weight:900;line-height:1.42}
+.def p mark{background:linear-gradient(transparent 62%,rgba(255,159,90,.42) 62%);color:#fff;padding:0 2px}
+.def p small{display:block;font-size:15.5px;color:var(--muted);font-weight:700}
+.pair{display:flex;flex-direction:column;gap:10px;flex:1}
+.pair div{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900;line-height:1.35}
+.pair i{font-style:normal;flex:none;font-size:15px;color:#0a0e16;border-radius:7px;padding:4px 10px;width:96px;text-align:center}
+.pair small{display:block;font-size:14px;color:var(--muted);font-weight:700}
+
+/* ===========================================
+   LIST — 制約の一覧（左）
+   =========================================== */
+.list-h{position:absolute;left:90px;top:312px;font-size:20px;font-weight:900;color:var(--muted)}
+.list{position:absolute;left:90px;top:346px;width:720px;display:flex;flex-direction:column;gap:9px}
+.cs{position:relative;height:106px;border-radius:14px;background:var(--panel);border:2px solid #1f2a40;padding:10px 16px 10px 16px;cursor:pointer;display:flex;gap:16px;align-items:center;overflow:hidden;transition:border-color .3s,background .3s,transform .3s var(--ease)}
+.cs:hover{border-color:color-mix(in srgb,var(--c) 60%,#1f2a40)}
+.cs.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#111827);transform:translateX(8px)}
+.cs .kw{flex:none;width:170px;font-family:var(--font-code);font-weight:700;font-size:16px;color:#0a0e16;background:var(--c);border-radius:8px;padding:6px 8px;text-align:center;line-height:1.25}
+.cs .bd > b{display:block;font-size:21px;font-weight:900;color:var(--c)}
+.cs .bd p b{color:#fff}
+.cs .bd p{font-size:16px;font-weight:700;color:#d7def0;line-height:1.45;margin-top:2px}
+.cs .bd p em{font-style:normal;color:var(--muted)}
+.cs .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--c)}
+.cs.on .bar{animation:bar var(--dur) linear forwards}
+.paused .cs.on .bar{animation-play-state:paused}
+@keyframes bar{to{width:100%}}
+
+/* ===========================================
+   DEMO — Users テーブルで試す（右）
+   =========================================== */
+.demo{position:absolute;left:840px;top:312px;width:990px;height:732px;border-radius:20px;background:var(--panel);border:1.5px solid var(--line);padding:16px 22px}
+.demo-h{display:flex;align-items:baseline;gap:14px}
+.demo-h b{font-size:22px;font-weight:900}
+.demo-h b em{font-style:normal;color:var(--accent)}
+.demo-h span{font-size:15px;color:var(--muted);font-weight:700}
+.sub{font-size:15px;font-weight:900;color:var(--muted);margin:10px 0 6px}
+
+.code{border-radius:12px;background:#070b13;border:1.5px solid #1f293e;padding:8px 0}
+.ln{font-family:var(--font-code);font-size:15.5px;line-height:23px;white-space:pre;padding:0 16px;color:#c9d4ee;border-left:4px solid transparent;transition:background .3s,border-color .3s}
+.ln .k{color:#d7a6ff}.ln .t{color:#9ecbff}.ln .s{color:#a5e8a0}.ln .c{color:#5f6c88;font-family:var(--font-body);font-weight:700}
+.ck{border-radius:4px;padding:0 3px;transition:background .3s,color .3s,box-shadow .3s}
+.ck.hl{background:var(--c);color:#0a0e16;box-shadow:0 0 14px var(--c)}
+.ck.hl .s{color:#0a0e16}
+.ln.hl{background:color-mix(in srgb,var(--c) 10%,transparent);border-left-color:var(--c)}
+
+.tables{display:flex;gap:16px;margin-top:4px}
+.tw{border-radius:10px;overflow:hidden;border:1.5px solid #2f3d5c;align-self:flex-start}
+.tw.users{flex:1}
+.tw.orders{flex:none;width:260px}
+.tt{width:100%;border-collapse:collapse}
+.tt th,.tt td{font-size:15px;font-weight:700;padding:6px 10px;text-align:left;border-bottom:1px solid #1f2a40;white-space:nowrap;transition:background .3s}
+.tt th{background:#16202f;color:var(--muted);font-family:var(--font-code);font-size:14px}
+.tt td{color:#d7def0}
+.tt tr:last-child td{border-bottom:none}
+.tt .hc{background:color-mix(in srgb,var(--c) 18%,transparent)!important;color:#fff}
+.tt th.hc{color:var(--c)}
+.tt tr.new td{background:rgba(46,230,168,.18);animation:rowIn .5s var(--ease)}
+@keyframes rowIn{from{opacity:0}}
+.tt td.auto{background:rgba(46,230,168,.4)!important;color:#fff}
+.tt td.nul{color:#5f6c88}
+.tcap{font-family:var(--font-code);font-size:13px;font-weight:700;color:var(--muted);padding:4px 10px;background:#0c1220}
+
+.tests{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.try{height:74px;border-radius:12px;background:#0c1220;border:2px solid #26324c;display:flex;align-items:center;gap:14px;padding:0 16px;opacity:.35;transition:all .35s}
+.try.show{opacity:1}
+.try .lb{flex:none;width:58px;font-size:14px;font-weight:900;color:var(--muted);text-align:center;line-height:1.3}
+.try .sq{flex:1;font-family:var(--font-code);font-size:14.5px;font-weight:700;color:#e2e8f5;line-height:1.5;overflow:hidden}
+.try .sq em{font-style:normal;background:rgba(255,159,90,.28);color:#fff;border-radius:4px;padding:0 3px}
+.try .vd{flex:none;width:300px;border-radius:10px;padding:6px 12px;font-size:15px;font-weight:900;line-height:1.4;border:1.5px dashed #34415f;color:#4d5a77;text-align:left;transition:all .35s}
+.try .vd small{display:block;font-size:13.5px;font-weight:700}
+.try.ng{border-color:rgba(255,107,107,.6)}
+.try.ng .vd{border-style:solid;border-color:var(--ng);background:rgba(255,107,107,.12);color:var(--ng)}
+.try.ng .vd small{color:#ffc9c9}
+.try.ok{border-color:rgba(46,230,168,.6)}
+.try.ok .vd{border-style:solid;border-color:var(--ok);background:rgba(46,230,168,.1);color:var(--ok)}
+.try.ok .vd small{color:#c8f5e3}
+.try.na .vd{border-style:solid;border-color:#3a4766;color:var(--muted)}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* ===========================================
+   ENTRANCE
+   =========================================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .d1{transition-delay:.05s}.slide.visible .d2{transition-delay:.2s}
+.slide.visible .d3{transition-delay:.35s}.slide.visible .d4{transition-delay:.5s}
+
+/* ===========================================
+   INLINE EDITING
+   =========================================== */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;width:44px;height:44px;border-radius:50%;border:1px solid #33415f;background:#141c2c;color:#fff;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:var(--accent);color:#1f1205}
+body.editing [data-edit]{outline:1.5px dashed rgba(255,159,90,.6);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="編集モード (E)">✏️</button>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<section class="slide active visible" id="slide">
+  <div class="bg"></div>
+
+  <!-- === HEADER === -->
+  <header class="header reveal d1">
+    <div>
+      <div class="kicker" data-edit>CONSTRAINTS <span>／ テーブルの「入れてよいデータ」のルール</span></div>
+      <h1 class="title" data-edit>テーブルの<em>制約</em>ってなに？</h1>
+    </div>
+    <button class="btn" id="btnPlay">⏸ 一時停止</button>
+  </header>
+
+  <!-- === HERO === -->
+  <div class="hero reveal d2">
+    <div class="def main">
+      <div class="l"><span class="lb">ひとことで言うと</span><span class="eq">制約 ＝</span></div>
+      <p data-edit>列に<mark>「入れてよいデータ」のルール</mark>を決めること。<br>違反したデータは DB が<mark>門番</mark>のように弾く<small>人やプログラムがミスしても、まちがったデータが入らない</small></p>
+    </div>
+    <div class="def keys">
+      <div class="pair">
+        <div><i style="background:var(--pk)">主キー</i><span data-edit>その行を<b style="color:var(--pk)">1つに特定する</b>ための列<small>重ならない・空にできない（例：ユーザーID）</small></span></div>
+        <div><i style="background:var(--fk)">外部キー</i><span data-edit><b style="color:var(--fk)">ほかの表の主キー</b>を指す列<small>実在するデータとしかつながれない</small></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === LIST === -->
+  <div class="list-h reveal d3" data-edit>よく使う6つの制約（クリックで切り替え）</div>
+  <div class="list reveal d3" id="list"></div>
+
+  <!-- === DEMO === -->
+  <div class="demo reveal d4" id="demo">
+    <div class="demo-h"><b>例：<em>Users</em> テーブルで試してみる</b><span>ルールに合わないデータは登録できない</span></div>
+
+    <div class="sub">① テーブルを作るSQL（制約付き）</div>
+    <div class="code" id="code"></div>
+
+    <div class="sub">② いま入っているデータ</div>
+    <div class="tables">
+      <div class="tw users">
+        <div class="tcap">users</div>
+        <table class="tt" id="tU"></table>
+      </div>
+      <div class="tw orders">
+        <div class="tcap">orders（外部キーの例）</div>
+        <table class="tt" id="tO"></table>
+      </div>
+    </div>
+
+    <div class="sub">③ データを登録してみる（INSERT）</div>
+    <div class="tests">
+      <div class="try" id="tryNg"><span class="lb">やって<br>みる①</span><span class="sq" id="sqNg"></span><span class="vd" id="vdNg">判定待ち</span></div>
+      <div class="try" id="tryOk"><span class="lb">やって<br>みる②</span><span class="sq" id="sqOk"></span><span class="vd" id="vdOk">判定待ち</span></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* ===========================================
+   STAGE SCALING
+   =========================================== */
+const stage = document.getElementById('deckStage');
+function fit(){
+  const f = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;
+}
+fit(); addEventListener('resize', fit);
+const $ = id => document.getElementById(id);
+
+/* ===========================================
+   SQL — CREATE TABLE（<x:キー>…</x> が制約。キーで光らせる）
+   =========================================== */
+const CODE = [
+  "<k>CREATE TABLE</k> <t>users</t> (",
+  "  id     <k>INT</k>          <x:pk>PRIMARY KEY</x>,",
+  "  email  <k>VARCHAR</k>(254) <x:nn>NOT NULL</x> <x:uq>UNIQUE</x>,",
+  "  name   <k>VARCHAR</k>(50)  <x:nn>NOT NULL</x>,",
+  "  age    <k>INT</k>          <x:ck>CHECK (age >= 0)</x>,",
+  "  status <k>VARCHAR</k>(10)  <x:df>DEFAULT <s>'有効'</s></x>",
+  ");",
+  "<k>CREATE TABLE</k> <t>orders</t> ( id <k>INT</k> <x:pk>PRIMARY KEY</x>,",
+  "  user_id <k>INT</k> <x:fk>REFERENCES users(id)</x> );  <c>← 外部キー</c>"
+];
+$('code').innerHTML = CODE.map(l => `<div class="ln">${l
+  .replace(/<x:(\w+)>/g, '<span class="ck" data-k="$1">').replace(/<\/x>/g, '</span>')
+  .replace(/<([kstc])>/g, '<span class="$1">').replace(/<\/[kstc]>/g, '</span>')}</div>`).join('');
+
+/* ===========================================
+   DATA — users / orders の初期データ
+   =========================================== */
+const UCOL = ['id','email','name','age','status'];
+const USERS = [ [1,'tanaka@ex.com','田中',28,'有効'], [2,'sato@ex.com','佐藤',35,'有効'] ];
+const ORDERS = [ [100,1], [101,2] ];
+function drawTables(cols, extraU, extraO, autoCol){
+  const hc = c => cols.includes(c) ? ' class="hc"' : '';
+  let h = '<tr>' + UCOL.map(c => `<th${hc(c)}>${c}</th>`).join('') + '</tr>';
+  [...USERS, ...(extraU ? [extraU] : [])].forEach((r, i) => {
+    const isNew = extraU && i === USERS.length;
+    h += `<tr${isNew ? ' class="new"' : ''}>` + r.map((v, j) => {
+      const cls = [cols.includes(UCOL[j]) ? 'hc' : '', v === null ? 'nul' : '', isNew && autoCol === UCOL[j] ? 'auto' : ''].filter(Boolean).join(' ');
+      return `<td${cls ? ` class="${cls}"` : ''}>${v === null ? 'NULL' : v}</td>`;
+    }).join('') + '</tr>';
+  });
+  $('tU').innerHTML = h;
+  let o = `<tr><th>id</th><th${hc('user_id')}>user_id</th></tr>`;
+  [...ORDERS, ...(extraO ? [extraO] : [])].forEach((r, i) => {
+    const isNew = extraO && i === ORDERS.length;
+    o += `<tr${isNew ? ' class="new"' : ''}><td>${r[0]}</td><td${cols.includes('user_id') ? ' class="hc"' : ''}>${r[1]}</td></tr>`;
+  });
+  $('tO').innerHTML = o;
+}
+
+/* ===========================================
+   CONSTRAINTS — 6つの制約（文言・SQLはここで編集）
+   =========================================== */
+const C = [
+  { k:'pk', kw:'PRIMARY KEY', name:'主キー制約', c:'var(--pk)',
+    desc:'行を特定する列。<b>重複NG・空NG</b>', ex:'例：同じユーザーIDは2人に使えない',
+    cols:['id'],
+    ng:{ sql:"INSERT INTO users (id, email, name) VALUES (<em>1</em>, 'kato@ex.com', '加藤');", v:'✖ 登録できない', m:'id=1 はすでに使われている' },
+    ok:{ sql:"INSERT INTO users (id, email, name) VALUES (<em>3</em>, 'kato@ex.com', '加藤');", v:'✔ 登録OK', m:'新しい番号 3 なのでOK', row:[3,'kato@ex.com','加藤',null,'有効'] } },
+  { k:'fk', kw:'FOREIGN KEY<br>（REFERENCES）', name:'外部キー制約', c:'var(--fk)',
+    desc:'ほかの表に<b>実在する値</b>だけ入れられる', ex:'例：いないユーザーの注文は作れない',
+    cols:['id','user_id'],
+    ng:{ sql:"INSERT INTO orders (id, user_id) VALUES (102, <em>99</em>);", v:'✖ 登録できない', m:'users に id=99 はいない' },
+    ok:{ sql:"INSERT INTO orders (id, user_id) VALUES (102, <em>1</em>);", v:'✔ 登録OK', m:'id=1（田中さん）は実在する', orow:[102,1] } },
+  { k:'uq', kw:'UNIQUE', name:'一意性制約', c:'#c4a7ff',
+    desc:'その列で<b>同じ値の重複NG</b>（主キー以外にも使える）', ex:'例：同じメールで2回登録できない',
+    cols:['email'],
+    ng:{ sql:"INSERT INTO users (id, email, name) VALUES (3, <em>'tanaka@ex.com'</em>, '加藤');", v:'✖ 登録できない', m:'このメールはすでに登録済み' },
+    ok:{ sql:"INSERT INTO users (id, email, name) VALUES (3, <em>'kato@ex.com'</em>, '加藤');", v:'✔ 登録OK', m:'まだ使われていないメール', row:[3,'kato@ex.com','加藤',null,'有効'] } },
+  { k:'nn', kw:'NOT NULL', name:'NOT NULL 制約', c:'#5aa2ff',
+    desc:'その列を<b>空っぽ（NULL）にできない</b>', ex:'例：名前のないユーザーは登録できない',
+    cols:['email','name'],
+    ng:{ sql:"INSERT INTO users (id, email, name) VALUES (3, 'kato@ex.com', <em>NULL</em>);", v:'✖ 登録できない', m:'name は空にできない' },
+    ok:{ sql:"INSERT INTO users (id, email, name) VALUES (3, 'kato@ex.com', <em>'加藤'</em>);", v:'✔ 登録OK', m:'名前が入っているのでOK', row:[3,'kato@ex.com','加藤',null,'有効'] } },
+  { k:'ck', kw:'CHECK', name:'チェック制約', c:'#ff7ab6',
+    desc:'<b>決めた条件</b>を満たす値だけ入れられる', ex:'例：年齢にマイナスは入れられない',
+    cols:['age'],
+    ng:{ sql:"INSERT INTO users (id, email, name, age) VALUES (3, 'kato@ex.com', '加藤', <em>-5</em>);", v:'✖ 登録できない', m:'age は 0 以上が条件' },
+    ok:{ sql:"INSERT INTO users (id, email, name, age) VALUES (3, 'kato@ex.com', '加藤', <em>20</em>);", v:'✔ 登録OK', m:'20 は条件を満たす', row:[3,'kato@ex.com','加藤',20,'有効'] } },
+  { k:'df', kw:'DEFAULT', name:'デフォルト制約', c:'#4fe3f0',
+    desc:'書かなかったときに<b>自動で入る値</b>を決める', ex:'例：状態を省略すると「有効」が入る',
+    cols:['status'],
+    ng:null,
+    ok:{ sql:"INSERT INTO users (id, email, name) VALUES (3, 'kato@ex.com', '加藤');  <em>← status を書かない</em>", v:'✔ 登録OK', m:'status に「有効」が自動で入った', row:[3,'kato@ex.com','加藤',null,'有効'], auto:'status' } }
+];
+C.forEach((c, i) => {
+  const d = document.createElement('div'); d.className = 'cs'; d.style.setProperty('--c', c.c);
+  d.innerHTML = `<span class="kw">${c.kw}</span><div class="bd"><b>${c.name}</b><p>${c.desc}<br><em>${c.ex}</em></p></div><span class="bar"></span>`;
+  d.onclick = () => run(i);
+  $('list').appendChild(d);
+});
+
+/* ===========================================
+   PLAYER — 制約ごとに「NGの例 → OKの例」を実演
+   =========================================== */
+const DUR = 9500;
+document.documentElement.style.setProperty('--dur', DUR + 'ms');
+let token = 0, cur = 0, playing = true;
+const sleep = (ms, t) => new Promise((res, rej) => setTimeout(() => t === token ? res() : rej('stop'), ms));
+function setTry(id, cls, sql, vd){
+  const el = $(id); el.className = 'try' + (cls ? ' ' + cls : '');
+  if (sql !== undefined) $(id === 'tryNg' ? 'sqNg' : 'sqOk').innerHTML = sql;
+  $(id === 'tryNg' ? 'vdNg' : 'vdOk').innerHTML = vd;
+}
+async function run(i){
+  const t = ++token; cur = i; const c = C[i];
+  // 左の一覧・SQL・表を強調
+  [...$('list').children].forEach((el, j) => { el.classList.remove('on'); void el.offsetWidth; el.classList.toggle('on', j === i); });
+  $('demo').style.setProperty('--c', c.c);
+  document.querySelectorAll('#code .ck').forEach(s => s.classList.toggle('hl', s.dataset.k === c.k));
+  document.querySelectorAll('#code .ln').forEach(l => l.classList.toggle('hl', !!l.querySelector(`.ck[data-k="${c.k}"]`)));
+  drawTables(c.cols);
+  setTry('tryNg', '', '', '判定待ち'); setTry('tryOk', '', '', '判定待ち');
+  try{
+    await sleep(800, t);
+    // やってみる①：ルール違反
+    if (c.ng){
+      setTry('tryNg', 'show', c.ng.sql, '判定中…'); await sleep(1300, t);
+      setTry('tryNg', 'show ng', undefined, `${c.ng.v}<small>${c.ng.m}</small>`);
+      $('tryNg').classList.add('shake');
+    } else {
+      setTry('tryNg', 'show na', '（DEFAULT は登録を断る制約ではありません）', '— 拒否はしない<small>値を「補う」ための制約</small>');
+    }
+    await sleep(2000, t);
+    // やってみる②：ルールを守る
+    setTry('tryOk', 'show', c.ok.sql, '判定中…'); await sleep(1300, t);
+    setTry('tryOk', 'show ok', undefined, `${c.ok.v}<small>${c.ok.m}</small>`);
+    drawTables(c.cols, c.ok.row || null, c.ok.orow || null, c.ok.auto);
+    await sleep(DUR - 5400, t);
+    if (playing) run((i + 1) % C.length);
+  }catch(e){ /* 中断 */ }
+}
+function setPlaying(v){
+  playing = v; $('slide').classList.toggle('paused', !v);
+  $('btnPlay').textContent = v ? '⏸ 一時停止' : '▶ 再生';
+  if (v) run((cur + 1) % C.length);
+}
+$('btnPlay').onclick = () => setPlaying(!playing);
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('editing')) return;
+  if (e.key === ' '){ e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') run((cur + 1) % C.length);
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') run((cur - 1 + C.length) % C.length);
+});
+
+/* ===========================================
+   INLINE EDITING（E キー or 左上ホバー、Ctrl+S で保存）
+   =========================================== */
+(function(){
+  const hz = $('editHotzone'), bt = $('editToggle'); let hide;
+  const sh = () => { clearTimeout(hide); bt.classList.add('show'); };
+  const later = () => { hide = setTimeout(() => bt.classList.remove('show'), 400); };
+  hz.addEventListener('mouseenter', sh); hz.addEventListener('mouseleave', later);
+  bt.addEventListener('mouseenter', sh); bt.addEventListener('mouseleave', later);
+  const toggle = () => {
+    const on = document.body.classList.toggle('editing');
+    bt.classList.toggle('active', on);
+    document.querySelectorAll('[data-edit], .cs .bd').forEach(el => el.contentEditable = on);
+  };
+  bt.onclick = toggle;
+  addEventListener('keydown', e => {
+    const ed = document.activeElement && document.activeElement.isContentEditable;
+    if ((e.key === 'e' || e.key === 'E') && !ed) toggle();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's'){
+      e.preventDefault();
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'constraints.html'; a.click();
+    }
+  });
+})();
+
+/* 起動 */
+drawTables([]);
+setTimeout(() => run(0), 900);
+</script>
+</body>
+</html>
