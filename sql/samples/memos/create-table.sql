@@ -1,0 +1,7 @@
+CREATE DATABASE IF NOT EXISTS sandbox;
+
+CREATE TABLE IF NOT EXISTS sandbox.memos (
+    Id      INT         NOT NULL AUTO_INCREMENT,
+    Content VARCHAR(16),
+    PRIMARY KEY (Id)
+);
