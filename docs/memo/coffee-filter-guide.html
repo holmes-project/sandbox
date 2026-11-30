@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>コーヒーフィルターで美味しく淹れる</title>
+<style>
+:root {
+  --ink:#2e2924; --muted:#746a61; --bg:#f7f4ef; --paper:#fffdf9;
+  --accent:#79543b; --line:#e5ddd3; --green:#526b50; --blue:#526a7b;
+}
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:var(--bg); font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.75; }
+header { padding:3.5rem 1.25rem 2.5rem; text-align:center; background:linear-gradient(135deg,#e8dccb,#f5ede3); }
+header .eyebrow { color:var(--accent); font-size:.85rem; letter-spacing:.12em; font-weight:700; }
+h1 { font-size:clamp(1.8rem,5vw,3rem); line-height:1.35; margin:.5rem auto 1rem; max-width:850px; }
+header p { max-width:720px; margin:0 auto; color:#62574d; }
+main { width:min(100% - 2rem,1000px); margin:2rem auto 4rem; }
+section { margin:2rem 0; padding:clamp(1.1rem,3vw,2rem); background:var(--paper); border:1px solid var(--line); border-radius:20px; box-shadow:0 5px 20px #3c2b1708; }
+h2 { margin:0 0 1rem; font-size:1.45rem; }
+h3 { margin:.25rem 0 .6rem; font-size:1.1rem; }
+.lead { color:var(--muted); margin-top:-.4rem; }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.filter-card { cursor:pointer; text-align:left; color:inherit; font:inherit; background:#fff; border:2px solid var(--line); border-radius:16px; padding:1rem; transition:.15s ease; }
+.filter-card:hover { transform:translateY(-2px); border-color:#b9a38d; }
+.filter-card[aria-pressed="true"] { border-color:var(--accent); background:#f5eee6; box-shadow:0 0 0 3px #79543b16; }
+.filter-card .symbol { font-size:2rem; display:block; }
+.filter-card strong { display:block; font-size:1.05rem; }
+.filter-card small { color:var(--muted); }
+.details { margin-top:1rem; padding:1.25rem; background:#f5f1eb; border-radius:14px; border-left:4px solid var(--accent); }
+.details ul { margin:.5rem 0 0; padding-left:1.25rem; }
+.diagram { display:grid; gap:.65rem; max-width:520px; margin:1rem auto; text-align:center; }
+.diagram-step { padding:.85rem; border-radius:12px; border:1px solid var(--line); background:#faf7f2; font-weight:650; }
+.diagram-step.water { background:#e6f0f5; border-color:#c9dce7; color:#34586b; }
+.diagram-step.grounds { background:#efe2d2; border-color:#ddc7ac; color:#644b32; }
+.diagram-step.filter { background:#e9e5f1; border-color:#d5cce4; color:#51436c; }
+.diagram-step.cup { background:#e3eee1; border-color:#c8ddc4; color:#385a38; }
+.down { color:var(--accent); font-size:1.2rem; line-height:1; }
+table { border-collapse:collapse; width:100%; margin:.8rem 0; }
+th,td { border:1px solid var(--line); padding:.7rem; text-align:left; vertical-align:top; }
+th { background:#f2ece5; }
+.recipe { display:grid; grid-template-columns:repeat(4,1fr); gap:.75rem; }
+.metric { background:#f5f1eb; border-radius:14px; padding:1rem; text-align:center; }
+.metric span { display:block; color:var(--muted); font-size:.85rem; }
+.metric strong { font-size:1.5rem; }
+.steps { list-style:none; padding:0; counter-reset:step; }
+.steps li { counter-increment:step; display:flex; gap:.8rem; align-items:flex-start; margin:1rem 0; }
+.steps li::before { content:counter(step); display:grid; place-items:center; flex:0 0 2rem; height:2rem; background:#e8dccb; color:#634832; font-weight:700; border-radius:50%; }
+.note { font-size:.9rem; color:var(--muted); }
+footer { text-align:center; padding:1.5rem; color:var(--muted); font-size:.9rem; }
+.callout { border-left:4px solid var(--green); background:#edf2eb; padding:1rem; border-radius:8px; }
+@media(max-width:700px) {
+ .cards { grid-template-columns:1fr; }
+ .recipe { grid-template-columns:repeat(2,1fr); }
+ section { padding:1rem; }
+ th,td { padding:.5rem; font-size:.93rem; }
+}
+@media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">COFFEE BREWING GUIDE</div>
+  <h1>コーヒーフィルターで<br>美味しく淹れる</h1>
+  <p>フィルターの特性を知り、抽出の仕組みと基本手順を押さえて、味を少しずつ整えよう。</p>
+</header>
+<main>
+<section id="types">
+  <h2>1. フィルターの種類</h2>
+  <p class="lead">カードを選ぶと特徴が切り替わります。</p>
+  <div class="cards" role="group" aria-label="フィルターの種類">
+    <button class="filter-card" type="button" aria-pressed="true" data-filter="paper">
+      <span class="symbol" aria-hidden="true">▤</span><strong>ペーパー</strong><small>クリア・軽やか</small>
+    </button>
+    <button class="filter-card" type="button" aria-pressed="false" data-filter="metal">
+      <span class="symbol" aria-hidden="true">▦</span><strong>金属</strong><small>濃厚・重厚</small>
+    </button>
+    <button class="filter-card" type="button" aria-pressed="false" data-filter="cloth">
+      <span class="symbol" aria-hidden="true">▧</span><strong>ネル（布）</strong><small>まろやか</small>
+    </button>
+  </div>
+  <div class="details" id="filter-details" aria-live="polite">
+    <h3 id="filter-title">ペーパーフィルター — クリアで軽やか</h3>
+    <p id="filter-summary">油滴や微粒子を捕捉しやすく、すっきりした味わいになりやすい。扱いやすく、初めてのハンドドリップにもおすすめ。</p>
+    <ul id="filter-points">
+      <li>油分や微粒子を減らし、透明感のある口当たりになりやすい</li>
+      <li>抽出前に湯通しすると紙臭を軽減し、器具も予熱できる</li>
+      <li>形状や紙の構造によって流速は変わる</li>
+    </ul>
+  </div>
+  <noscript><p class="note">切り替え機能にはJavaScriptが必要です。初期表示のペーパーの説明はそのまま読めます。</p></noscript>
+</section>
+
+<section>
+  <h2>2. 抽出の仕組み</h2>
+  <p>お湯が粉の層を通過する間に可溶性成分を溶かし、フィルターが粉や一部の油滴・微粒子を分離します。</p>
+  <div class="diagram" aria-label="抽出の流れ">
+    <div class="diagram-step water">お湯<br><small>成分を溶解・運搬する溶媒</small></div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="diagram-step grounds">コーヒー粉層<br><small>成分の溶出・粒子間の流れ</small></div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="diagram-step filter">フィルター<br><small>固体粒子や油滴などを捕捉</small></div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="diagram-step cup">抽出液（コーヒー）</div>
+  </div>
+  <h3>流れやすさを左右する要因</h3>
+  <table>
+    <thead><tr><th>要因</th><th>一般的な影響</th></tr></thead>
+    <tbody>
+      <tr><td>フィルターの厚さ・繊維密度</td><td>密な構造ほど流れにくくなりやすい</td></tr>
+      <tr><td>挽き目</td><td>細かいほど粉層の抵抗が増えやすい</td></tr>
+      <tr><td>微粉</td><td>流路を塞ぎ、流速を下げやすい</td></tr>
+      <tr><td>注湯・水位</td><td>圧力差や粉層内の流れに影響する</td></tr>
+      <tr><td>ドリッパー形状</td><td>排出口やリブ、粉層形状が流れを変える</td></tr>
+    </tbody>
+  </table>
+  <p class="callout"><strong>ポイント：</strong>抽出速度はフィルターだけでなく、コーヒー粉層を含む全体の透過性によって決まります。</p>
+</section>
+
+<section>
+  <h2>3. フィルターを使う前の湯通し</h2>
+  <ul>
+    <li><strong>紙臭の低減：</strong>紙由来の香りや成分の一部を洗い流す。</li>
+    <li><strong>器具の予熱：</strong>ドリッパーとサーバーを温め、抽出時の温度低下を抑えやすくする。</li>
+    <li><strong>セットの安定：</strong>ペーパーがドリッパーに密着しやすくなる。</li>
+  </ul>
+  <p class="callout"><strong>実践：</strong>フィルターにお湯を回しかけ、湯通しした水は抽出前に捨てる。</p>
+</section>
+
+<section>
+  <h2>4. 美味しく淹れる基本手順</h2>
+  <ol class="steps">
+    <li><div><strong>フィルターを湯通しする</strong><br>紙臭を低減し、器具を予熱。湯通しした水は捨てる。</div></li>
+    <li><div><strong>粉を均一に入れる</strong><br>粉量を量り、表面を平らに整える。</div></li>
+    <li><div><strong>蒸らす</strong><br>粉全体を少量のお湯で濡らし、30～40秒を目安に待つ。</div></li>
+    <li><div><strong>数回に分けて注湯する</strong><br>均一な注湯を意識し、過度な攪拌を避ける。</div></li>
+    <li><div><strong>抽出を終える</strong><br>抽出時間や味を記録し、次回の調整につなげる。</div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>5. 基本レシピ（1杯）</h2>
+  <div class="recipe">
+    <div class="metric"><span>コーヒー豆</span><strong>15 g</strong></div>
+    <div class="metric"><span>お湯</span><strong>240 g</strong></div>
+    <div class="metric"><span>湯温</span><strong>90–94℃</strong></div>
+    <div class="metric"><span>蒸らし</span><strong>30–40秒</strong></div>
+  </div>
+  <p style="text-align:center;margin-top:1rem"><strong>抽出時間の目安：2分30秒～3分</strong></p>
+  <p class="note">器具・豆・挽き目などに応じて調整する。時間は絶対値ではなく、試行の出発点です。</p>
+</section>
+
+<section>
+  <h2>6. 味に応じた調整</h2>
+  <table>
+    <thead><tr><th>気になる状態</th><th>まず試す調整</th></tr></thead>
+    <tbody>
+      <tr><td>酸味が強く薄い</td><td>少し細かく挽く、湯温を上げる</td></tr>
+      <tr><td>苦味・渋味が強い</td><td>少し粗く挽く、湯温を下げる</td></tr>
+      <tr><td>抽出時間が長い</td><td>粗く挽く、注湯を穏やかにする</td></tr>
+      <tr><td>紙臭がある</td><td>湯通しを十分にする、別のペーパーを試す</td></tr>
+      <tr><td>口当たりが軽すぎる</td><td>金属フィルターを試す、抽出条件を見直す</td></tr>
+      <tr><td>濁りが強い</td><td>微粉や挽き方、フィルターを見直す</td></tr>
+    </tbody>
+  </table>
+  <p class="note">味の感じ方は豆・焙煎・水質・抽出率など複数要因に左右されます。一度に変更する条件は1つにすると比較しやすくなります。</p>
+</section>
+
+<section>
+  <h2>7. フィルター選びの要点</h2>
+  <ul>
+    <li>すっきりした味を求めるならペーパー。</li>
+    <li>油分やコクを楽しみたいなら金属。</li>
+    <li>滑らかな口当たりを求めるならネル。</li>
+    <li>厚さ・形状・繊維構造は流速や味に影響するが、それだけで美味しさは決まらない。</li>
+    <li>ペーパーは湯通しして紙臭の低減と器具の予熱を行う。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>まとめ</h2>
+  <p class="callout"><strong>フィルターは抽出系の一部。</strong>フィルターの透過性と捕捉特性を理解し、粉・湯温・注湯・抽出時間をバランスよく調整することが、美味しいコーヒーへの近道です。</p>
+</section>
+</main>
+<footer>COFFEE BREWING GUIDE · ローカルで動作する単一HTMLページ</footer>
+<script>
+const filterInfo = {
+  paper: {
+    title: "ペーパーフィルター — クリアで軽やか",
+    summary: "油滴や微粒子を捕捉しやすく、すっきりした味わいになりやすい。扱いやすく、初めてのハンドドリップにもおすすめ。",
+    points: [
+      "油分や微粒子を減らし、透明感のある口当たりになりやすい",
+      "抽出前に湯通しすると紙臭を軽減し、器具も予熱できる",
+      "形状や紙の構造によって流速は変わる"
+    ]
+  },
+  metal: {
+    title: "金属フィルター — コクとボディ感",
+    summary: "比較的多くの油分や微粒子が抽出液に通り、口当たりが厚く重めになりやすい。洗浄して繰り返し使える。",
+    points: [
+      "油滴や微粒子がペーパーより通過しやすい",
+      "コーヒーのボディ感や油分を楽しみやすい",
+      "カップ底に微粒子が沈殿する場合がある"
+    ]
+  },
+  cloth: {
+    title: "ネルフィルター — 滑らかでまろやか",
+    summary: "布の構造によって微粒子を抑えつつ油分を適度に通し、滑らかな口当たりを目指せる。使用後の管理が必要。",
+    points: [
+      "口当たりが滑らかで、まろやかに感じられやすい",
+      "フィルターの状態や保管方法で抽出特性が変わる",
+      "使用後は洗浄し、適切に保管する"
+    ]
+  }
+};
+const buttons = document.querySelectorAll(".filter-card");
+const title = document.getElementById("filter-title");
+const summary = document.getElementById("filter-summary");
+const points = document.getElementById("filter-points");
+buttons.forEach(button => {
+  button.addEventListener("click", () => {
+    const key = button.dataset.filter;
+    const info = filterInfo[key];
+    buttons.forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+    title.textContent = info.title;
+    summary.textContent = info.summary;
+    points.replaceChildren(...info.points.map(point => {
+      const li = document.createElement("li");
+      li.textContent = point;
+      return li;
+    }));
+  });
+});
+</script>
+</body>
+</html>
