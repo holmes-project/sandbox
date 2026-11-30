@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ペーパーフィルターによるコーヒーの違い</title>
+<style>
+:root{--ink:#26352f;--muted:#63746b;--bg:#f7f5ef;--card:#fff;--green:#426d56;--line:#dce4dc;--blue:#dcebf4;--orange:#f5e5d5;--mint:#e3eee5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.75}
+main{max-width:900px;margin:auto;padding:28px 18px 64px}
+header{padding:36px 28px;border-radius:24px;background:linear-gradient(135deg,#e2eee5,#f1e7d8);margin-bottom:24px}
+.eyebrow{color:var(--green);font-weight:700;letter-spacing:.08em;font-size:.85rem}
+h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.35;margin:.35em 0}
+h2{font-size:1.35rem;margin:0 0 12px}
+h3{font-size:1.05rem;margin:.2em 0}
+p{margin:.5em 0}
+section,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0}
+section>p:first-of-type{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.tile{background:#fbfcfa;border:1px solid var(--line);border-radius:14px;padding:16px}
+.tag{display:inline-block;background:var(--mint);color:#315940;border-radius:999px;padding:2px 10px;font-size:.85rem;font-weight:650}
+.diagram{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:18px 0}
+.diagram .pane{border-radius:14px;padding:16px;text-align:center;min-height:130px;display:flex;flex-direction:column;justify-content:center}
+.pane.open{background:var(--blue)}.pane.dense{background:var(--orange)}
+.arrow{font-size:1.5rem;color:var(--green)}
+svg{max-width:100%;height:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#edf2ee}
+.flow{display:flex;flex-direction:column;align-items:center;gap:8px}
+.flowbox{padding:12px 16px;border:1px solid var(--line);border-radius:12px;text-align:center;width:min(100%,500px)}
+.flowbox.blue{background:var(--blue)}.flowbox.green{background:var(--mint)}.flowbox.orange{background:var(--orange)}
+.down{color:var(--green);font-size:1.4rem;line-height:1}
+.note{font-size:.9rem;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding-top:20px}
+@media(max-width:600px){main{padding:14px 12px 40px}header,section,.card{padding:18px}.diagram{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}table{font-size:.88rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">COFFEE × MATERIAL SCIENCE</div>
+<h1>ペーパーフィルターによる<br>抽出速度と味の違い</h1>
+<p>紙の構造や形状は、お湯の流れ、微粉・油脂の分離、そしてコーヒーの口当たりに影響します。</p>
+</header>
+
+<section>
+<h2>1. フィルターの主な種類</h2>
+<div class="grid">
+<div class="tile"><h3>白色（漂白）</h3><p>紙由来の香りが比較的気になりにくい製品が多い。湯通しは紙臭の軽減や予熱に役立つ。</p></div>
+<div class="tile"><h3>茶色（未漂白）</h3><p>紙由来の香りが残る場合がある。気になる場合は使用前に湯通しする。</p></div>
+<div class="tile"><h3>薄手・透過性が高いタイプ</h3><p>流動抵抗が小さくなる傾向があり、流速を確保しやすい。</p></div>
+<div class="tile"><h3>厚手・高密度タイプ</h3><p>流動抵抗が大きくなる傾向。微粉や油脂の捕捉特性も設計によって異なる。</p></div>
+<div class="tile"><h3>円錐型</h3><p>深い粉層を形成しやすく、注湯や流路形成の影響を受けやすい。</p></div>
+<div class="tile"><h3>ウェーブ・平底型</h3><p>底面形状やドリッパーとの隙間が流れに影響する。形状と注湯条件の組み合わせが重要。</p></div>
+</div>
+</section>
+
+<section>
+<h2>2. 紙の構造：繊維と孔（すき間）</h2>
+<p>ペーパーはセルロース繊維が絡み合った多孔質材料。厚さ、繊維密度、孔径・孔径分布、圧縮や加工状態などが透過性に関係します。</p>
+<svg viewBox="0 0 760 280" role="img" aria-label="繊維密度の違いを示す模式図">
+<rect x="10" y="10" width="350" height="250" rx="16" fill="#dcebf4"/>
+<rect x="400" y="10" width="350" height="250" rx="16" fill="#f5e5d5"/>
+<text x="185" y="42" text-anchor="middle" font-size="18" font-weight="bold" fill="#26352f">比較的すき間が大きい</text>
+<text x="575" y="42" text-anchor="middle" font-size="18" font-weight="bold" fill="#26352f">繊維が密なイメージ</text>
+<g stroke="#7896a7" stroke-width="13" stroke-linecap="round" opacity=".85">
+<path d="M45 80 Q120 105 320 65"/><path d="M35 140 Q130 115 330 165"/><path d="M50 205 Q190 175 320 225"/>
+<path d="M90 55 Q120 150 80 240"/><path d="M225 55 Q190 150 250 240"/>
+</g>
+<g stroke="#bd9271" stroke-width="12" stroke-linecap="round" opacity=".9">
+<path d="M425 70 Q500 95 720 60"/><path d="M420 105 Q510 85 720 115"/><path d="M420 145 Q520 125 720 160"/><path d="M420 185 Q520 170 720 200"/><path d="M430 225 Q550 205 720 235"/>
+<path d="M460 50 Q490 140 455 250"/><path d="M530 50 Q560 140 525 250"/><path d="M610 50 Q640 140 605 250"/><path d="M690 50 Q720 140 685 250"/>
+</g>
+<text x="185" y="246" text-anchor="middle" font-size="14" fill="#26352f">孔の大きさ・分布は概念図</text>
+<text x="575" y="246" text-anchor="middle" font-size="14" fill="#26352f">実際の製品構造はさまざま</text>
+</svg>
+<p class="note">図は模式的なイメージであり、実製品の孔径や繊維配置を再現したものではありません。</p>
+</section>
+
+<section>
+<h2>3. 物理：流動抵抗が抽出速度を変える</h2>
+<div class="diagram">
+<div class="pane open"><strong>透過性が高い</strong><br>流動抵抗が小さい傾向<br><span class="tag">流れやすい</span></div>
+<div class="arrow">⇄</div>
+<div class="pane dense"><strong>透過性が低い</strong><br>流動抵抗が大きい傾向<br><span class="tag">流れにくい</span></div>
+</div>
+<p>多孔質材料を流れる液体は、概念的にDarcy則で表せます。</p>
+<div class="card" style="text-align:center;background:#edf2ee">
+<strong>Q = k A ΔP / (μ L)</strong>
+</div>
+<table>
+<tr><th>記号</th><th>意味</th></tr>
+<tr><td>Q</td><td>流量</td></tr><tr><td>k</td><td>透過率（通りやすさ）</td></tr>
+<tr><td>A</td><td>流体が通過する面積</td></tr><tr><td>ΔP</td><td>圧力差</td></tr>
+<tr><td>μ</td><td>液体の粘度</td></tr><tr><td>L</td><td>材料の厚さ</td></tr>
+</table>
+<ul>
+<li>透過率が高いほど、流量は増えやすい。</li>
+<li>厚さが増すほど、流量は減りやすい。</li>
+<li>実際のドリップでは、粉層とフィルターの抵抗が直列に働く。</li>
+</ul>
+<div class="flow">
+<div class="flowbox blue">コーヒー粉層の流動抵抗</div><div class="down">↓</div>
+<div class="flowbox orange">ペーパーフィルターの流動抵抗</div><div class="down">↓</div>
+<div class="flowbox green">抽出液の流出</div>
+</div>
+<p class="note">粉の粒径、微粉、粉層の厚さ、注湯や流路の変化も流速を左右するため、フィルターだけで抽出時間は決まりません。</p>
+</section>
+
+<section>
+<h2>4. 化学・物質移動：成分の溶解と分離</h2>
+<div class="flow">
+<div class="flowbox blue">湯が粉内部に浸透</div><div class="down">↓</div>
+<div class="flowbox green">成分が溶解・拡散して液相へ移動</div><div class="down">↓</div>
+<div class="flowbox orange">液体が粉層・フィルターを通過</div><div class="down">↓</div>
+<div class="flowbox">抽出液としてカップへ</div>
+</div>
+<div class="grid" style="margin-top:16px">
+<div class="tile"><h3>微粉の捕捉</h3><p>細かい粒子が孔や繊維層に捕捉され、流路を塞いで抽出途中の流速を変える場合がある。</p></div>
+<div class="tile"><h3>油脂の保持</h3><p>紙は微粉や油脂を金属フィルターより捕捉しやすく、口当たりや抽出液の性質に影響する。</p></div>
+<div class="tile"><h3>吸着・透過</h3><p>表面特性や成分の性質に応じ、フィルターへの保持・透過が変わりうる。</p></div>
+</div>
+</section>
+
+<section>
+<h2>5. 種類による味・口当たりの傾向</h2>
+<table>
+<thead><tr><th>種類・特性</th><th>起こりやすい作用</th><th>味・口当たりの傾向</th></tr></thead>
+<tbody>
+<tr><td>薄手・高透過性</td><td>流速を確保しやすい</td><td>条件によって抽出不足なら薄く、酸味が目立つ場合</td></tr>
+<tr><td>厚手・低透過性</td><td>流動抵抗が大きくなりやすい</td><td>条件によって抽出が進みすぎ、苦味・渋味が目立つ場合</td></tr>
+<tr><td>紙（一般）</td><td>微粉・油脂の捕捉</td><td>すっきりした口当たりになりやすい</td></tr>
+<tr><td>円錐型</td><td>粉層形状や注湯で流れが変わりやすい</td><td>注湯条件による味の変化が出やすい場合</td></tr>
+<tr><td>ウェーブ・平底型</td><td>底面・側面の流路が形状に影響</td><td>粉層や流路形成、注湯により変化</td></tr>
+<tr><td>未漂白紙</td><td>紙由来の香りが残る場合</td><td>湯通しで紙臭が軽減することがある</td></tr>
+</tbody>
+</table>
+<p class="note">味の傾向は保証されるものではありません。フィルターの厚さや孔径だけでなく、粉、湯温、注湯、ドリッパーなどの条件によって変わります。</p>
+</section>
+
+<section>
+<h2>6. フィルター選びのポイント</h2>
+<ul>
+<li><strong>紙由来の風味が気になる：</strong>湯通しを試す。白色紙も選択肢。</li>
+<li><strong>抽出速度を変えたい：</strong>透過性の異なる紙を試し、挽き目や注湯と合わせて調整。</li>
+<li><strong>口当たりをすっきりさせたい：</strong>紙による微粉・油脂の捕捉を活用。</li>
+<li><strong>味を比較したい：</strong>豆、挽き目、湯温、注湯量を揃えてフィルターのみを変える。</li>
+</ul>
+</section>
+
+<section style="background:#e3eee5">
+<h2>まとめ</h2>
+<div class="flow">
+<div class="flowbox">フィルターの厚さ・孔径・繊維・形状</div><div class="down">↓</div>
+<div class="flowbox blue">流動抵抗・成分の透過や捕捉が変化</div><div class="down">↓</div>
+<div class="flowbox orange">抽出速度・成分バランスが変化</div><div class="down">↓</div>
+<div class="flowbox green"><strong>味・香り・口当たりが変化</strong></div>
+</div>
+<p style="text-align:center;margin-top:14px"><strong>フィルターは抽出の流れと成分の分離を調整する媒体です。</strong></p>
+</section>
+<footer>コーヒー抽出 × 多孔質材料の基礎</footer>
+</main>
+</body>
+</html>
