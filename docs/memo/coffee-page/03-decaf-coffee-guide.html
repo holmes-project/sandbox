@@ -28,6 +28,11 @@ th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid va
 th{width:28%;color:var(--coffee)}
 footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px}
 @media(max-width:520px){main{padding:16px 12px 36px}.recipe{grid-template-columns:repeat(2,1fr)}section{padding:16px}header{padding:24px 18px}}
+ .back-link {
+    color: inherit;
+    text-decoration: underline;
+    font: inherit;
+}
 </style>
 </head>
 <body>
@@ -78,7 +83,12 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;padding:10px}
 </table>
 <div class="tip">一度に変えるのは一つだけ。小さく調整して好みの味を探すのがおすすめです。</div>
 </section>
-<footer>Enjoy your cup of decaf.</footer>
+<footer>
+    Enjoy your cup of decaf.<br>
+    <a class="back-link" href="../../index.html">
+        ホームズプロジェクトに戻る
+    </a>
+</footer>
 </main>
 </body>
 </html>

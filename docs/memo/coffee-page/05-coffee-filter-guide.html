@@ -56,6 +56,11 @@ footer { text-align:center; padding:1.5rem; color:var(--muted); font-size:.9rem;
  th,td { padding:.5rem; font-size:.93rem; }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; } }
+.back-link {
+    color: inherit;
+    text-decoration: underline;
+    font: inherit;
+}
 </style>
 </head>
 <body>
@@ -182,7 +187,11 @@ footer { text-align:center; padding:1.5rem; color:var(--muted); font-size:.9rem;
   <p class="callout"><strong>フィルターは抽出系の一部。</strong>フィルターの透過性と捕捉特性を理解し、粉・湯温・注湯・抽出時間をバランスよく調整することが、美味しいコーヒーへの近道です。</p>
 </section>
 </main>
-<footer>COFFEE BREWING GUIDE · ローカルで動作する単一HTMLページ</footer>
+<footer>COFFEE BREWING GUIDE · ローカルで動作する単一HTMLページ<br>
+    <a class="back-link" href="../../index.html">
+        ホームズプロジェクトに戻る
+    </a>
+</footer>
 <script>
 const filterInfo = {
   paper: {
