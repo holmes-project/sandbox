@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflareってなに？ よく使うサービス</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME — 色やフォントはここを変えるだけで全体が変わる
+   =========================================== */
+:root{
+  --stage-bg:#05070c;
+  --slide-bg:#0a0e16;
+  --panel:#111827;
+  --panel-2:#0c1220;
+  --line:#243049;
+  --text:#eef3ff;
+  --muted:#8c99b5;
+  --accent:#f6821f;   /* Cloudflare（主役） */
+  --fast:#4fe3f0;     /* 速く */
+  --safe:#ff6b8b;     /* 守る */
+  --build:#f4d03f;    /* 作る */
+  --conn:#2ee6a8;     /* つなぐ */
+  --req:#4fe3f0;
+  --res:#b9a3ff;
+  --font-display:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;
+  --font-body:'Zen Kaku Gothic New','Noto Sans CJK JP',sans-serif;
+  --font-code:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}
+}
+
+/* ===========================================
+   BACKGROUND
+   =========================================== */
+.slide{font-family:var(--font-body);color:var(--text)}
+.bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(700px 300px at 960px 420px, rgba(246,130,31,.08), transparent 70%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px;}
+
+/* ===========================================
+   HEADER
+   =========================================== */
+.header{position:absolute;left:90px;top:36px;right:90px;display:flex;justify-content:space-between;align-items:flex-end}
+.kicker{font-family:var(--font-code);font-size:21px;letter-spacing:.18em;color:var(--accent);margin-bottom:6px}
+.kicker span{color:var(--muted)}
+h1.title{font-family:var(--font-display);font-weight:400;font-size:58px;line-height:1.05}
+h1.title em{font-style:normal;color:var(--accent)}
+.btn{font-family:var(--font-body);font-weight:700;font-size:21px;color:var(--text);background:#141c2c;border:1.5px solid var(--line);border-radius:999px;padding:11px 22px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+
+/* ===========================================
+   HERO — Cloudflare をひとことで
+   =========================================== */
+.hero{position:absolute;left:90px;right:90px;top:160px;height:104px;border-radius:18px;background:linear-gradient(90deg,#2a1608,#121827 60%);border:2px solid rgba(246,130,31,.6);display:flex;align-items:center;padding:0 28px;gap:26px}
+.hero-l{flex:none;display:flex;flex-direction:column;gap:6px}
+.hero-l .lb{font-size:16px;font-weight:900;color:#1f1003;background:var(--accent);border-radius:7px;padding:3px 10px;align-self:flex-start}
+.hero-l .eq{font-family:var(--font-display);font-size:31px;color:var(--accent);line-height:1}
+.hero-msg{flex:1;font-size:26px;font-weight:900;line-height:1.42}
+.hero-msg mark{background:linear-gradient(transparent 62%,rgba(246,130,31,.42) 62%);color:#fff;padding:0 2px}
+.stats{flex:none;display:flex;gap:10px}
+.stat{width:150px;border-radius:12px;background:#0c1220;border:1.5px solid #2a3858;padding:8px 12px;text-align:center}
+.stat b{display:block;font-family:var(--font-display);font-size:24px;color:var(--accent);line-height:1.2}
+.stat small{font-size:13px;font-weight:700;color:var(--muted);line-height:1.35;display:block}
+
+/* ===========================================
+   FLOW — Cloudflare が「間に立つ」しくみ
+   =========================================== */
+.flow{position:absolute;left:90px;top:286px;width:1740px;height:290px;border-radius:18px;background:var(--panel);border:1.5px solid var(--line)}
+.f-h{position:absolute;left:20px;top:14px;right:20px;display:flex;align-items:center;gap:12px}
+.f-h b{font-size:21px;font-weight:900}
+.tabs{margin-left:auto;display:flex;gap:8px}
+.tab{border-radius:9px;background:#0c1220;border:1.5px solid #26324c;padding:5px 12px;font-size:15px;font-weight:900;color:var(--muted);cursor:pointer;transition:all .25s}
+.tab:hover{border-color:var(--accent)}
+.tab.on{border-color:var(--accent);color:#fff;background:#24160b}
+
+.who{position:absolute;left:24px;top:62px;width:230px;display:flex;flex-direction:column;gap:8px}
+.u{height:44px;border-radius:10px;background:#0c1220;border:1.5px solid #2a3858;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:16px;font-weight:900;transition:all .3s}
+.u small{font-size:12.5px;color:var(--muted);font-weight:700}
+.u.act{border-color:var(--req);box-shadow:0 0 12px rgba(79,227,240,.3)}
+.u.bad{opacity:.25}
+.u.bad.act{opacity:1;border-color:var(--safe);box-shadow:0 0 12px rgba(255,107,139,.4)}
+
+.edge{position:absolute;left:560px;top:58px;width:620px;height:150px;border-radius:22px;background:linear-gradient(180deg,#2a1608,#1a1410);border:2.5px solid var(--accent);padding:10px 16px;box-shadow:0 0 40px rgba(246,130,31,.15)}
+.edge-h{display:flex;align-items:baseline;gap:10px}
+.edge-h b{font-size:20px;font-weight:900;color:var(--accent)}
+.edge-h small{font-size:13.5px;font-weight:700;color:#e6c3a2}
+.mods{display:flex;gap:8px;margin-top:10px}
+.mod{flex:1;height:76px;border-radius:10px;background:#120d08;border:1.5px solid #4a3220;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:14.5px;font-weight:900;color:#b9a28e;transition:all .3s;text-align:center}
+.mod .ic{font-size:22px;line-height:1}
+.mod small{font-size:11.5px;font-weight:700}
+.mod.on{border-color:var(--c);color:#fff;background:color-mix(in srgb,var(--c) 18%,#120d08);box-shadow:0 0 16px color-mix(in srgb,var(--c) 40%,transparent)}
+
+.origin{position:absolute;left:1490px;top:62px;width:226px;height:142px;border-radius:14px;background:#0c1220;border:1.5px solid #2a3858;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;transition:all .3s}
+.origin .ic{font-size:32px;line-height:1}
+.origin b{font-size:17px;font-weight:900}
+.origin small{font-size:12.5px;color:var(--muted);font-weight:700}
+.origin .ld{margin-top:4px;font-size:13px;font-weight:900;color:#4d5a77}
+.origin.busy{border-color:var(--res)}
+.origin.busy .ld{color:var(--res)}
+.origin.rest .ld{color:var(--conn)}
+
+.ln{position:absolute;height:3px;opacity:.35}
+.ln.a{background:repeating-linear-gradient(90deg,var(--req) 0 10px,transparent 10px 18px)}
+.ln.b{background:repeating-linear-gradient(90deg,var(--res) 0 10px,transparent 10px 18px)}
+.lane-lb{position:absolute;font-size:13px;font-weight:900;color:var(--muted);text-align:center}
+.pkt{position:absolute;z-index:6;white-space:nowrap;font-family:var(--font-code);font-weight:700;font-size:14px;padding:6px 11px;border-radius:999px;pointer-events:none}
+.pkt.a{background:#07161a;border:2px solid var(--req);color:var(--req)}
+.pkt.b{background:#140f24;border:2px solid var(--res);color:#e2d8ff;border-radius:9px}
+.pkt.x{background:#2a0d14;border:2px solid var(--safe);color:#ffc2cf}
+.boom{position:absolute;z-index:7;font-size:30px;pointer-events:none;animation:boom .7s ease-out forwards}
+@keyframes boom{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+
+.cap{position:absolute;left:20px;right:20px;bottom:14px;height:58px;border-radius:12px;background:#1a130c;border:1.5px solid rgba(246,130,31,.35);display:flex;align-items:center;gap:14px;padding:0 18px}
+.cap .no{flex:none;font-size:14px;font-weight:900;color:#1f1003;background:var(--accent);border-radius:7px;padding:3px 10px}
+.cap p{font-size:19px;font-weight:700;line-height:1.4;transition:opacity .25s}
+.cap p b{color:var(--accent);font-weight:900}
+.cap p.fade{opacity:0}
+
+/* ===========================================
+   SERVICES — よく使うサービス
+   =========================================== */
+.sv-h{position:absolute;left:90px;top:592px;display:flex;align-items:center;gap:12px}
+.sv-h b{font-size:22px;font-weight:900}
+.sv-h span{font-size:14.5px;color:var(--muted);font-weight:700}
+.cols{position:absolute;left:90px;right:90px;top:630px;height:376px;display:flex;gap:14px}
+.col{flex:1;display:flex;flex-direction:column;gap:8px}
+.col.w{flex:1.12}
+.ct{height:34px;border-radius:9px;background:color-mix(in srgb,var(--c) 16%,#0c1220);border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:17px;font-weight:900;color:var(--c)}
+.ct small{font-size:13px;color:#c9d4ee;font-weight:700}
+.sv{flex:1;border-radius:13px;background:var(--panel);border:2px solid #1f2a40;padding:9px 14px;display:flex;flex-direction:column;justify-content:center;transition:border-color .3s,background .3s,box-shadow .3s}
+.sv.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,#111827);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 14%,transparent)}
+.sv-t{display:flex;align-items:center;gap:10px}
+.sv-t .ic{font-size:22px}
+.sv-t b{font-size:19px;font-weight:900}
+.sv-t code{margin-left:auto;font-family:var(--font-code);font-size:12px;color:var(--muted);font-weight:700}
+.sv p{font-size:15px;font-weight:700;color:#d7def0;line-height:1.45;margin-top:3px}
+.sv p em{font-style:normal;color:var(--c)}
+.sv small.use{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.4}
+
+.foot{position:absolute;left:90px;right:90px;top:1016px;font-size:13.5px;color:#6b7895;font-weight:700;display:flex;gap:24px}
+.foot b{color:#c9d4ee}
+
+/* ===========================================
+   ENTRANCE
+   =========================================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .d1{transition-delay:.05s}.slide.visible .d2{transition-delay:.2s}
+.slide.visible .d3{transition-delay:.35s}.slide.visible .d4{transition-delay:.5s}
+
+/* ===========================================
+   INLINE EDITING
+   =========================================== */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;width:44px;height:44px;border-radius:50%;border:1px solid #33415f;background:#141c2c;color:#fff;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:var(--accent);color:#1f1003}
+body.editing [data-edit]{outline:1.5px dashed rgba(246,130,31,.6);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="編集モード (E)">✏️</button>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<section class="slide active visible" id="slide">
+  <div class="bg"></div>
+
+  <!-- === HEADER === -->
+  <header class="header reveal d1">
+    <div>
+      <div class="kicker" data-edit>CLOUDFLARE <span>／ Webを「速く・安全に」届ける縁の下の力持ち</span></div>
+      <h1 class="title" data-edit><em>Cloudflare</em>ってなに？ よく使うサービス</h1>
+    </div>
+    <button class="btn" id="btnPlay">⏸ 一時停止</button>
+  </header>
+
+  <!-- === HERO === -->
+  <div class="hero reveal d2">
+    <div class="hero-l"><span class="lb">ひとことで言うと</span><span class="eq">Cloudflare ＝</span></div>
+    <div class="hero-msg" data-edit>利用者と Webサイトの<mark>「間」に立ち</mark>、世界中の拠点から<br>サイトを<mark>速く・安全に・止まらず</mark>届けるサービス</div>
+    <div class="stats">
+      <div class="stat"><b>330+</b><small>世界の都市に<br>拠点（2026年）</small></div>
+      <div class="stat"><b>20%+</b><small>Webサイトの<br>守りを担当</small></div>
+    </div>
+  </div>
+
+  <!-- === FLOW === -->
+  <div class="flow reveal d3" id="flow">
+    <div class="f-h"><b>しくみ：アクセスはまず「近くの Cloudflare」に届く</b><div class="tabs" id="tabs"></div></div>
+
+    <div class="who">
+      <div class="u" id="u1">🧑‍💻 利用者<small>東京から</small></div>
+      <div class="u" id="u2">📱 利用者<small>大阪から</small></div>
+      <div class="u bad" id="u3">🤖 攻撃者<small>大量アクセス</small></div>
+    </div>
+
+    <div class="ln a" style="left:256px;width:300px;top:112px"></div>
+    <div class="ln b" style="left:256px;width:300px;top:166px"></div>
+    <div class="lane-lb" style="left:256px;width:300px;top:86px">🔒 HTTPS</div>
+
+    <div class="edge" id="edge">
+      <div class="edge-h"><b>☁️ Cloudflare</b><small>いちばん近い拠点（例：東京）で受け止める</small></div>
+      <div class="mods">
+        <div class="mod" id="mDns" style="--c:var(--fast)"><span class="ic">🧭</span>DNS<small>行き先を案内</small></div>
+        <div class="mod" id="mShield" style="--c:var(--safe)"><span class="ic">🛡️</span>DDoS・WAF<small>攻撃を止める</small></div>
+        <div class="mod" id="mCache" style="--c:var(--fast)"><span class="ic">⚡</span>CDN<small>コピーで即返す</small></div>
+        <div class="mod" id="mWork" style="--c:var(--build)"><span class="ic">⚙️</span>Workers<small>その場で処理</small></div>
+      </div>
+    </div>
+
+    <div class="ln a" style="left:1184px;width:302px;top:112px"></div>
+    <div class="ln b" style="left:1184px;width:302px;top:166px"></div>
+
+    <div class="origin" id="origin"><span class="ic">🖥️</span><b>あなたのサーバ</b><small>オリジン（本物のサイト）</small><span class="ld" id="ld">待機中</span></div>
+
+    <div class="cap"><span class="no" id="capNo">場面1</span><p id="capTx"></p></div>
+  </div>
+
+  <!-- === SERVICES === -->
+  <div class="sv-h reveal d4"><b>よく使うサービス</b><span>目的ごとに4つのグループ（上の場面に合わせて光ります）</span></div>
+  <div class="cols reveal d4">
+    <div class="col" style="--c:var(--fast)">
+      <div class="ct">⚡ 速く<small>表示を速くする</small></div>
+      <div class="sv" id="sCdn"><div class="sv-t"><span class="ic">🌐</span><b>CDN（キャッシュ）</b><code>CDN</code></div><p data-edit>サイトの<em>コピーを世界中の拠点に置き</em>、近くから返す</p><small class="use">画像が多いサイト・アクセスが多いサイトに</small></div>
+      <div class="sv" id="sDns"><div class="sv-t"><span class="ic">🧭</span><b>DNS</b><code>DNS</code></div><p data-edit>ドメイン名を、サーバの住所に<em>速く案内</em>する</p><small class="use">ドメインを Cloudflare に預けて使うのが基本</small></div>
+    </div>
+    <div class="col w" style="--c:var(--safe)">
+      <div class="ct">🛡️ 守る<small>攻撃から守る</small></div>
+      <div class="sv" id="sSsl"><div class="sv-t"><span class="ic">🔒</span><b>SSL/TLS（HTTPS化）</b><code>SSL</code></div><p data-edit>証明書を用意し、通信を<em>暗号化</em>（鍵マーク）</p></div>
+      <div class="sv" id="sDdos"><div class="sv-t"><span class="ic">🌊</span><b>DDoS 対策</b><code>DDoS</code></div><p data-edit>大量アクセス攻撃を<em>拠点で吸収</em>し、サーバを守る</p></div>
+      <div class="sv" id="sWaf"><div class="sv-t"><span class="ic">🧱</span><b>WAF ／ Turnstile</b><code>WAF</code></div><p data-edit><em>悪いリクエストやボット</em>を見分けて止める</p></div>
+    </div>
+    <div class="col" style="--c:var(--build)">
+      <div class="ct">🛠️ 作る<small>開発者向け</small></div>
+      <div class="sv" id="sWorkers"><div class="sv-t"><span class="ic">⚙️</span><b>Workers</b><code>Workers</code></div><p data-edit>拠点の上で<em>プログラムを動かす</em>。サイトの公開もできる</p><small class="use">新しく作るサイトは Workers が推奨（Pages も利用可）</small></div>
+      <div class="sv" id="sR2"><div class="sv-t"><span class="ic">🪣</span><b>R2（ストレージ）</b><code>R2</code></div><p data-edit>画像などのファイル置き場。<em>取り出し料金がかからない</em></p><small class="use">AWS の S3 に近いサービス</small></div>
+    </div>
+    <div class="col" style="--c:var(--conn)">
+      <div class="ct">🔗 つなぐ<small>社内を安全に</small></div>
+      <div class="sv" id="sZt"><div class="sv-t"><span class="ic">🚪</span><b>Zero Trust（Access）</b><code>Access</code></div><p data-edit>社内システムを、<em>VPNなしで安全に</em>使えるようにする</p><small class="use">ログインした人だけ通す「入口の門番」</small></div>
+      <div class="sv" id="sTunnel"><div class="sv-t"><span class="ic">🚇</span><b>Tunnel</b><code>Tunnel</code></div><p data-edit>自宅・社内のサーバを、<em>穴を開けずに</em>公開する</p><small class="use">ルーターの設定変更がいらない</small></div>
+    </div>
+  </div>
+  <div class="foot"><span>💡 <b>多くのサービスに無料プラン・無料枠</b>があり、個人でも始めやすい（条件は公式の料金ページで確認）</span><span>※拠点数などは Cloudflare の公表値（2026年）</span></div>
+</section>
+</main>
+</div>
+
+<script>
+/* ===========================================
+   STAGE SCALING
+   =========================================== */
+const stage = document.getElementById('deckStage');
+function fit(){
+  const f = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;
+}
+fit(); addEventListener('resize', fit);
+const $ = id => document.getElementById(id);
+
+/* ===========================================
+   PACKET — フロー図の中で通信を走らせる
+   x は図の中の座標。cls: a=リクエスト b=レスポンス x=攻撃
+   =========================================== */
+let token = 0, cur = 0, playing = true;
+const sleep = (ms, t) => new Promise((res, rej) => setTimeout(() => t === token ? res() : rej('stop'), ms));
+const Y = { a:112, b:166 };
+function packet(x1, x2, lane, html, cls, t, dur=1200){
+  if (t !== token) return Promise.reject('stop');
+  const el = document.createElement('div'); el.className = 'pkt ' + cls; el.innerHTML = html;
+  el.style.left = x1 + 'px'; el.style.top = (Y[lane] - 16) + 'px';
+  $('flow').appendChild(el);
+  return el.animate([
+    { transform:'translateX(-50%)', opacity:0 },
+    { opacity:1, offset:.12 },
+    { opacity:1, offset:.88 },
+    { transform:`translateX(calc(-50% + ${x2 - x1}px))`, opacity:0 }
+  ], { duration:dur, easing:'cubic-bezier(.45,0,.25,1)', fill:'forwards' }).finished
+   .then(() => { el.remove(); if (t !== token) throw 'stop'; });
+}
+const P = { user:300, edgeL:520, edgeR:1220, origin:1450 };
+
+/* ===========================================
+   SCENES — 4つの場面（文言はここで編集）
+   lit：下のサービスカードで光らせるもの
+   =========================================== */
+const SCENES = [
+  { tab:'① はじめてのアクセス', lit:['sDns','sCdn','sSsl'],
+    cap:'DNS がアクセスを<b>近くの Cloudflare</b> へ案内。まだコピーがないので、<b>本物のサーバ</b>から取ってきて返し、コピー（キャッシュ）を保存します。',
+    async run(t){
+      on('u1'); mod(['mDns']); await sleep(500, t);
+      await packet(P.user, P.edgeL, 'a', 'GET /top.png', 'a', t);
+      mod(['mDns','mCache']); await sleep(400, t);
+      await packet(P.edgeR, P.origin, 'a', '取りに行く', 'a', t);
+      busy('busy', '処理中…'); await sleep(700, t);
+      await packet(P.origin, P.edgeR, 'b', 'top.png', 'b', t);
+      busy('', '待機中'); mod(['mCache']); await sleep(300, t);
+      await packet(P.edgeL, P.user, 'b', 'top.png ＋ コピー保存', 'b', t);
+    }},
+  { tab:'② 2回目以降', lit:['sCdn'],
+    cap:'ほかの人が同じページを見ると、Cloudflare が<b>コピーからすぐ返します</b>。本物のサーバまで行かないので<b>速く</b>、サーバの<b>負担も減ります</b>。',
+    async run(t){
+      on('u2'); mod(['mCache']); busy('rest', '😌 休めている'); await sleep(500, t);
+      await packet(P.user, P.edgeL, 'a', 'GET /top.png', 'a', t);
+      await sleep(250, t);
+      await packet(P.edgeL, P.user, 'b', '⚡ コピーから即返す', 'b', t, 1000);
+      on('u1'); await packet(P.user, P.edgeL, 'a', 'GET /top.png', 'a', t, 1000);
+      await packet(P.edgeL, P.user, 'b', '⚡ コピーから即返す', 'b', t, 900);
+    }},
+  { tab:'③ 攻撃をブロック', lit:['sDdos','sWaf'],
+    cap:'攻撃者が大量のアクセスや悪いリクエストを送っても、Cloudflare の<b>DDoS対策・WAF</b>が手前で止めます。<b>本物のサーバには届きません</b>。',
+    async run(t){
+      on('u3'); mod(['mShield']); busy('rest', '🛡️ 守られている'); await sleep(400, t);
+      const shots = [];
+      for (let k = 0; k < 4; k++){
+        shots.push(packet(P.user, P.edgeL + 60, 'a', '💣 攻撃', 'x', t, 1000).then(() => boom(P.edgeL + 40)));
+        await sleep(280, t);
+      }
+      await Promise.all(shots); await sleep(500, t);
+    }},
+  { tab:'④ 拠点で処理', lit:['sWorkers','sR2'],
+    cap:'<b>Workers</b> を使うと、拠点の上でプログラムが動き、<b>サーバなしで</b>その場で答えを返せます。ファイルは <b>R2</b> に置けます。',
+    async run(t){
+      on('u1'); mod(['mWork']); busy('', 'サーバがなくてもOK'); await sleep(500, t);
+      await packet(P.user, P.edgeL, 'a', 'GET /api/hello', 'a', t);
+      await sleep(700, t);
+      await packet(P.edgeL, P.user, 'b', '{ "msg": "こんにちは" }', 'b', t);
+    }}
+];
+function on(id){ ['u1','u2','u3'].forEach(u => $(u).classList.toggle('act', u === id)); }
+function mod(ids){ ['mDns','mShield','mCache','mWork'].forEach(m => $(m).classList.toggle('on', ids.includes(m))); }
+function busy(cls, text){ $('origin').className = 'origin' + (cls ? ' ' + cls : ''); $('ld').textContent = text; }
+function boom(x){ const b = document.createElement('div'); b.className = 'boom'; b.textContent = '🚫'; b.style.left = (x - 15) + 'px'; b.style.top = '92px'; $('flow').appendChild(b); setTimeout(() => b.remove(), 800); }
+
+SCENES.forEach((s, i) => {
+  const d = document.createElement('div'); d.className = 'tab'; d.textContent = s.tab;
+  d.onclick = () => play(i); $('tabs').appendChild(d);
+});
+
+/* ===========================================
+   PLAYER
+   =========================================== */
+async function play(i){
+  const t = ++token; cur = i; const s = SCENES[i];
+  document.querySelectorAll('.pkt,.boom').forEach(e => e.remove());
+  [...$('tabs').children].forEach((el, j) => el.classList.toggle('on', j === i));
+  document.querySelectorAll('.sv').forEach(c => c.classList.toggle('on', s.lit.includes(c.id)));
+  $('capNo').textContent = '場面' + (i + 1);
+  const tx = $('capTx'); tx.classList.add('fade');
+  setTimeout(() => { tx.innerHTML = s.cap; tx.classList.remove('fade'); }, 180);
+  on(null); mod([]); busy('', '待機中');
+  try{
+    await sleep(600, t);
+    await s.run(t);
+    await sleep(2600, t);
+    if (playing) play((i + 1) % SCENES.length);
+  }catch(e){ /* 中断 */ }
+}
+function setPlaying(v){
+  playing = v; $('btnPlay').textContent = v ? '⏸ 一時停止' : '▶ 再生';
+  if (v) play((cur + 1) % SCENES.length); else token++;
+}
+$('btnPlay').onclick = () => setPlaying(!playing);
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('editing')) return;
+  if (e.key === ' '){ e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'ArrowRight') play((cur + 1) % SCENES.length);
+  if (e.key === 'ArrowLeft') play((cur - 1 + SCENES.length) % SCENES.length);
+});
+
+/* ===========================================
+   INLINE EDITING（E キー or 左上ホバー、Ctrl+S で保存）
+   =========================================== */
+(function(){
+  const hz = $('editHotzone'), bt = $('editToggle'); let hide;
+  const sh = () => { clearTimeout(hide); bt.classList.add('show'); };
+  const later = () => { hide = setTimeout(() => bt.classList.remove('show'), 400); };
+  hz.addEventListener('mouseenter', sh); hz.addEventListener('mouseleave', later);
+  bt.addEventListener('mouseenter', sh); bt.addEventListener('mouseleave', later);
+  const toggle = () => {
+    const on = document.body.classList.toggle('editing');
+    bt.classList.toggle('active', on);
+    document.querySelectorAll('[data-edit], .sv small.use').forEach(el => el.contentEditable = on);
+  };
+  bt.onclick = toggle;
+  addEventListener('keydown', e => {
+    const ed = document.activeElement && document.activeElement.isContentEditable;
+    if ((e.key === 'e' || e.key === 'E') && !ed) toggle();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's'){
+      e.preventDefault();
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'cloudflare.html'; a.click();
+    }
+  });
+})();
+
+/* 起動 */
+setTimeout(() => play(0), 900);
+</script>
+</body>
+</html>

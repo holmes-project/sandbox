@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クラウドサービスってなに？ 三大クラウド・IaaS/PaaS/SaaS・責任共有モデル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME — 色やフォントはここを変えるだけで全体が変わる
+   =========================================== */
+:root{
+  --stage-bg:#05070c;
+  --slide-bg:#0a0e16;
+  --panel:#111827;
+  --panel-2:#0c1220;
+  --line:#243049;
+  --text:#eef3ff;
+  --muted:#8c99b5;
+  --accent:#6fb7ff;    /* クラウド（主役） */
+  --user:#ffb547;      /* 利用者が管理 */
+  --prov:#5aa2ff;      /* クラウド事業者が管理 */
+  --aws:#ff9900;
+  --azure:#3b8eea;
+  --gcp:#34a853;
+  --cf:#f6821f;
+  --font-display:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;
+  --font-body:'Zen Kaku Gothic New','Noto Sans CJK JP',sans-serif;
+  --font-code:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}
+}
+
+/* ===========================================
+   BACKGROUND
+   =========================================== */
+.slide{font-family:var(--font-body);color:var(--text)}
+.bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(800px 260px at 960px 220px, rgba(111,183,255,.08), transparent 70%),
+    radial-gradient(600px 400px at 520px 820px, rgba(255,181,71,.05), transparent 70%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px;}
+
+/* ===========================================
+   HEADER
+   =========================================== */
+.header{position:absolute;left:90px;top:36px;right:90px;display:flex;justify-content:space-between;align-items:flex-end}
+.kicker{font-family:var(--font-code);font-size:21px;letter-spacing:.18em;color:var(--accent);margin-bottom:6px}
+.kicker span{color:var(--muted)}
+h1.title{font-family:var(--font-display);font-weight:400;font-size:58px;line-height:1.05}
+h1.title em{font-style:normal;color:var(--accent)}
+.btn{font-family:var(--font-body);font-weight:700;font-size:21px;color:var(--text);background:#141c2c;border:1.5px solid var(--line);border-radius:999px;padding:11px 22px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+
+/* ===========================================
+   HERO — クラウドをひとことで
+   =========================================== */
+.hero{position:absolute;left:90px;right:90px;top:160px;height:104px;border-radius:18px;background:linear-gradient(90deg,#0d1b30,#121827 60%);border:2px solid rgba(111,183,255,.6);display:flex;align-items:center;padding:0 28px;gap:26px}
+.hero-l{flex:none;display:flex;flex-direction:column;gap:6px}
+.hero-l .lb{font-size:16px;font-weight:900;color:#06101f;background:var(--accent);border-radius:7px;padding:3px 10px;align-self:flex-start}
+.hero-l .eq{font-family:var(--font-display);font-size:31px;color:var(--accent);line-height:1}
+.hero-msg{flex:1;font-size:27px;font-weight:900;line-height:1.42}
+.hero-msg mark{background:linear-gradient(transparent 62%,rgba(111,183,255,.4) 62%);color:#fff;padding:0 2px}
+.vs{flex:none;display:flex;gap:10px}
+.vs div{width:230px;border-radius:12px;background:#0c1220;border:1.5px solid #2a3858;padding:8px 12px;font-size:14px;font-weight:700;color:var(--muted);line-height:1.5}
+.vs div b{display:block;font-size:16.5px;color:#fff}
+.vs div.cl{border-color:var(--accent)}
+.vs div.cl b{color:var(--accent)}
+
+/* ===========================================
+   SECTION TITLE
+   =========================================== */
+.sh{position:absolute;display:flex;align-items:center;gap:10px}
+.sh i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#06101f;font-family:var(--font-display);font-size:16px;display:flex;align-items:center;justify-content:center}
+.sh b{font-size:22px;font-weight:900}
+.sh span{font-size:14.5px;color:var(--muted);font-weight:700}
+
+/* ===========================================
+   ① PROVIDERS — 三大クラウド ＋ Cloudflare
+   =========================================== */
+.provs{position:absolute;left:90px;right:90px;top:322px;height:222px;display:flex;gap:16px}
+.pv{flex:1;border-radius:16px;background:var(--panel);border:2px solid color-mix(in srgb,var(--k) 40%,#1f2a40);padding:13px 16px;position:relative;overflow:hidden}
+.pv.edge{border-style:dashed}
+.pv::before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:var(--k)}
+.pv-h{display:flex;align-items:center;gap:12px}
+.mark{flex:none;width:46px;height:46px;border-radius:11px;background:color-mix(in srgb,var(--k) 22%,#0c1220);border:1.5px solid var(--k);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:16px;color:var(--k)}
+.pv-h b{display:block;font-size:22px;font-weight:900;line-height:1.2}
+.pv-h small{display:block;font-size:13.5px;color:var(--muted);font-weight:700}
+.rank{margin-left:auto;flex:none;text-align:center;font-size:12.5px;font-weight:900;color:#0a0e16;background:var(--k);border-radius:8px;padding:4px 8px;line-height:1.3}
+.rank.alt{background:#2a3858;color:#d7def0}
+.pv .feat{margin:9px 0 7px;font-size:16px;font-weight:900;line-height:1.45}
+.pv .feat em{font-style:normal;color:var(--k)}
+.svc{display:flex;flex-wrap:wrap;gap:5px}
+.svc span{font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:#0c1220;border:1px solid #2a3858;color:#c9d4ee}
+.svc span b{font-family:var(--font-code);color:#fff;margin-right:3px}
+.src{position:absolute;right:90px;top:560px;font-size:12.5px;color:#5c6884;font-weight:700}
+
+/* ===========================================
+   ② STACK — IaaS / PaaS / SaaS と 責任共有モデル（段々の図）
+   =========================================== */
+.stack{position:absolute;left:90px;top:620px;width:1000px;height:424px;border-radius:18px;background:var(--panel);border:1.5px solid var(--line);padding:14px 18px}
+.grid{display:grid;grid-template-columns:250px repeat(4,1fr);gap:6px}
+.ch{height:52px;border-radius:10px;background:#0c1220;border:1.5px solid #26324c;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .3s}
+.ch b{font-size:18px;font-weight:900}
+.ch small{font-size:12px;font-weight:700;color:var(--muted)}
+.ch.on{border-color:#fff;background:#1b2538;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.rl{height:38px;display:flex;align-items:center;white-space:nowrap;font-size:15px;font-weight:900;color:#d7def0;padding-left:6px}
+.rl small{font-size:12px;color:var(--muted);font-weight:700;margin-left:6px}
+.cell{height:38px;border-radius:7px;transition:all .35s;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900}
+.cell.u{background:color-mix(in srgb,var(--user) 30%,#0c1220);border:1.5px solid color-mix(in srgb,var(--user) 60%,transparent);color:#ffe2b0}
+.cell.p{background:color-mix(in srgb,var(--prov) 22%,#0c1220);border:1.5px solid color-mix(in srgb,var(--prov) 50%,transparent);color:#cfe2ff}
+.col-dim .cell{opacity:.3}
+.cell.on{opacity:1!important}
+.cell.u.on{box-shadow:0 0 14px rgba(255,181,71,.35)}
+.lg{display:flex;gap:18px;margin-top:10px;font-size:15px;font-weight:900;align-items:center}
+.lg span{display:flex;align-items:center;gap:8px}
+.lg i{width:22px;height:16px;border-radius:4px}
+.lg .note{margin-left:auto;font-size:13.5px;color:var(--muted);font-weight:700}
+
+/* 右：サービス形態の説明 ＋ 責任共有モデル */
+.models{position:absolute;left:1110px;top:620px;width:720px;display:flex;flex-direction:column;gap:8px}
+.md{border-radius:14px;background:var(--panel);border:2px solid #1f2a40;padding:9px 16px;display:flex;gap:14px;align-items:center;transition:border-color .3s,background .3s;cursor:pointer}
+.md.on{border-color:var(--accent);background:#0f1b2e}
+.md .ab{flex:none;width:86px;text-align:center}
+.md .ab b{display:block;font-family:var(--font-display);font-size:26px;color:var(--accent);line-height:1.1}
+.md .ab small{font-size:11.5px;color:var(--muted);font-weight:700}
+.md .tx{flex:1}
+.md .tx p{font-size:16px;font-weight:900;line-height:1.4}
+.md .tx p em{font-style:normal;color:var(--user)}
+.md .tx small{display:block;font-size:13.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.md .tx small code{font-family:var(--font-body);color:#c9d4ee}
+.md .an{flex:none;width:176px;font-size:13px;font-weight:700;color:#c9d4ee;line-height:1.45;border-left:1px dashed #33415f;padding-left:12px}
+.md .an b{display:block;font-size:14px;color:#fff}
+
+.shared{border-radius:14px;background:#141a26;border:1.5px solid var(--line);padding:10px 16px}
+.shared h4{font-size:18px;font-weight:900;display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+.shared h4 small{font-size:13.5px;color:var(--muted);font-weight:700}
+.sr{display:flex;gap:10px}
+.sr div{flex:1;border-radius:10px;padding:7px 12px;font-size:14px;font-weight:700;line-height:1.5}
+.sr .p{background:color-mix(in srgb,var(--prov) 14%,#0c1220);border:1.5px solid color-mix(in srgb,var(--prov) 45%,transparent)}
+.sr .u{background:color-mix(in srgb,var(--user) 14%,#0c1220);border:1.5px solid color-mix(in srgb,var(--user) 50%,transparent)}
+.sr b{display:block;font-size:15px}
+.sr .p b{color:var(--prov)}.sr .u b{color:var(--user)}
+
+/* ===========================================
+   ENTRANCE
+   =========================================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .d1{transition-delay:.05s}.slide.visible .d2{transition-delay:.2s}
+.slide.visible .d3{transition-delay:.35s}.slide.visible .d4{transition-delay:.5s}
+
+/* ===========================================
+   INLINE EDITING
+   =========================================== */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;width:44px;height:44px;border-radius:50%;border:1px solid #33415f;background:#141c2c;color:#fff;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:var(--accent);color:#06101f}
+body.editing [data-edit]{outline:1.5px dashed rgba(111,183,255,.6);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="編集モード (E)">✏️</button>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<section class="slide active visible" id="slide">
+  <div class="bg"></div>
+
+  <!-- === HEADER === -->
+  <header class="header reveal d1">
+    <div>
+      <div class="kicker" data-edit>CLOUD SERVICES <span>／ 主要クラウド・サービス形態・責任共有モデル</span></div>
+      <h1 class="title" data-edit><em>クラウドサービス</em>ってなに？</h1>
+    </div>
+    <button class="btn" id="btnPlay">⏸ 一時停止</button>
+  </header>
+
+  <!-- === HERO === -->
+  <div class="hero reveal d2">
+    <div class="hero-l"><span class="lb">ひとことで言うと</span><span class="eq">クラウド ＝</span></div>
+    <div class="hero-msg" data-edit>サーバ・保存場所・ソフトなどを、インターネット経由で<br><mark>「必要なときに、必要な分だけ借りて」</mark>使うサービス</div>
+    <div class="vs">
+      <div><b>🏢 オンプレミス</b>機械を自分で買って、自社に置いて管理する</div>
+      <div class="cl"><b>☁️ クラウド</b>すぐ借りられて、使った分だけ料金。増減も自由</div>
+    </div>
+  </div>
+
+  <!-- === ① PROVIDERS === -->
+  <div class="sh reveal d3" style="left:90px;top:284px"><i>1</i><b>主要な三大クラウド ＋ Cloudflare</b><span>三大クラウドで世界シェアの6割以上</span></div>
+  <div class="provs reveal d3">
+    <div class="pv" style="--k:var(--aws)">
+      <div class="pv-h"><span class="mark">AWS</span><div><b>AWS</b><small>Amazon Web Services／Amazon</small></div><span class="rank">シェア<br>1位</span></div>
+      <p class="feat" data-edit><em>最も歴史が長く、サービス数が最多</em>。実績が豊富で、迷ったらまず候補に</p>
+      <div class="svc"><span><b>EC2</b>サーバ</span><span><b>S3</b>保存</span><span><b>RDS</b>DB</span><span><b>Lambda</b>関数</span></div>
+    </div>
+    <div class="pv" style="--k:var(--azure)">
+      <div class="pv-h"><span class="mark">Az</span><div><b>Microsoft Azure</b><small>アジュール／Microsoft</small></div><span class="rank">シェア<br>2位</span></div>
+      <p class="feat" data-edit><em>Microsoft 365・Windows と相性が良い</em>。社内システムをもつ企業に強い</p>
+      <div class="svc"><span><b>VM</b>サーバ</span><span><b>Blob</b>保存</span><span><b>Entra ID</b>ID管理</span><span><b>AI Foundry</b>AI</span></div>
+    </div>
+    <div class="pv" style="--k:var(--gcp)">
+      <div class="pv-h"><span class="mark">GC</span><div><b>Google Cloud</b><small>GCP とも呼ぶ／Google</small></div><span class="rank">シェア<br>3位</span></div>
+      <p class="feat" data-edit><em>データ分析・AI・コンテナが得意</em>。Google の検索や YouTube を支える技術</p>
+      <div class="svc"><span><b>Compute Engine</b>サーバ</span><span><b>BigQuery</b>分析</span><span><b>GKE</b>コンテナ</span></div>
+    </div>
+    <div class="pv edge" style="--k:var(--cf)">
+      <div class="pv-h"><span class="mark">CF</span><div><b>Cloudflare</b><small>クラウドフレア</small></div><span class="rank alt">ネットワーク<br>が得意</span></div>
+      <p class="feat" data-edit>世界中の拠点（エッジ）で<em>Webを速く・安全に届ける</em>のが得意。三大クラウドと組み合わせて使うことも多い</p>
+      <div class="svc"><span><b>CDN</b>高速配信</span><span><b>WAF</b>攻撃防御</span><span><b>DNS</b></span><span><b>Workers</b>実行</span></div>
+    </div>
+  </div>
+  <div class="src">※シェア順位は2026年の調査（Synergy Research Group）による。順位・割合は変わることがあります</div>
+
+  <!-- === ② STACK === -->
+  <div class="sh reveal d4" style="left:90px;top:582px"><i>2</i><b>IaaS・PaaS・SaaS と 責任共有モデル</b><span>どこまで借りて、どこから自分で管理するか</span></div>
+  <div class="stack reveal d4" id="stack">
+    <div class="grid" id="grid"></div>
+    <div class="lg">
+      <span><i style="background:color-mix(in srgb,var(--user) 45%,#0c1220);border:1.5px solid var(--user)"></i><span style="color:var(--user)">利用者が管理</span></span>
+      <span><i style="background:color-mix(in srgb,var(--prov) 35%,#0c1220);border:1.5px solid var(--prov)"></i><span style="color:var(--prov)">クラウド事業者が管理</span></span>
+      <span class="note">上の列をクリックで切り替え</span>
+    </div>
+  </div>
+
+  <div class="models reveal d4" id="models">
+    <div class="md" data-i="1">
+      <div class="ab"><b>IaaS</b><small>イアース</small></div>
+      <div class="tx"><p data-edit>サーバやネットワークなど<em>土台だけ</em>を借りる</p><small>OS から上は自分で用意　例：<code>Amazon EC2・Compute Engine</code></small></div>
+      <div class="an"><b>🏠 空き部屋を借りる</b>家具や家電は自分で用意</div>
+    </div>
+    <div class="md" data-i="2">
+      <div class="ab"><b>PaaS</b><small>パース</small></div>
+      <div class="tx"><p data-edit>アプリを動かす<em>環境まで</em>借りる</p><small>アプリ作りに集中できる　例：<code>Azure App Service・Heroku</code></small></div>
+      <div class="an"><b>🛋️ 家具付きの部屋</b>暮らし方（アプリ）は自分次第</div>
+    </div>
+    <div class="md" data-i="3">
+      <div class="ab"><b>SaaS</b><small>サース</small></div>
+      <div class="tx"><p data-edit>完成した<em>ソフトそのもの</em>を使う</p><small>ログインしてすぐ使える　例：<code>Gmail・Microsoft 365・Slack</code></small></div>
+      <div class="an"><b>🏨 ホテルに泊まる</b>荷物（データ）だけ持っていく</div>
+    </div>
+    <div class="shared">
+      <h4>🤝 責任共有モデル<small>安全を守る役割を、事業者と利用者で分け合う考え方</small></h4>
+      <div class="sr">
+        <div class="p"><b>クラウド事業者の責任</b>クラウド「そのもの」の安全<br>（建物・機器・ネットワーク）</div>
+        <div class="u"><b>利用者の責任</b>クラウド「の中」の安全<br>（データ・ID/パスワード・設定）</div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* ===========================================
+   STAGE SCALING
+   =========================================== */
+const stage = document.getElementById('deckStage');
+function fit(){
+  const f = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;
+}
+fit(); addEventListener('resize', fit);
+const $ = id => document.getElementById(id);
+
+/* ===========================================
+   STACK DATA — 層ごとに「利用者が管理する範囲」
+   userUpTo：その列で、上から何層目までを利用者が管理するか
+   =========================================== */
+const LAYERS = [
+  ['データ・ID管理', ''],
+  ['アプリケーション', ''],
+  ['実行環境', 'ミドルウェア'],
+  ['OS', 'Windows・Linux'],
+  ['仮想化', ''],
+  ['サーバ（機械）', ''],
+  ['ネットワーク・建物', '']
+];
+const COLS = [
+  { n:'オンプレミス', s:'全部自分', userUpTo:7 },
+  { n:'IaaS', s:'土台を借りる', userUpTo:4 },
+  { n:'PaaS', s:'環境まで借りる', userUpTo:2 },
+  { n:'SaaS', s:'ソフトを使う', userUpTo:1 }
+];
+(function build(){
+  const g = $('grid');
+  g.insertAdjacentHTML('beforeend', '<div></div>' + COLS.map((c, i) => `<div class="ch" data-c="${i}"><b>${c.n}</b><small>${c.s}</small></div>`).join(''));
+  LAYERS.forEach(([n, s], r) => {
+    g.insertAdjacentHTML('beforeend', `<div class="rl">${n}${s ? `<small>${s}</small>` : ''}</div>` +
+      COLS.map((c, i) => {
+        const u = r < c.userUpTo;
+        return `<div class="cell ${u ? 'u' : 'p'}" data-c="${i}">${u ? '利用者' : '事業者'}</div>`;
+      }).join(''));
+  });
+  g.querySelectorAll('.ch').forEach(h => h.onclick = () => { show(+h.dataset.c); restart(); });
+  document.querySelectorAll('.md').forEach(m => m.onclick = () => { show(+m.dataset.i); restart(); });
+})();
+
+/* ===========================================
+   SHOW — 列を順番に強調（自動）
+   =========================================== */
+let cur = 0, timer = null, playing = true;
+function show(i){
+  cur = i;
+  $('stack').classList.add('col-dim');
+  document.querySelectorAll('#grid .cell').forEach(c => c.classList.toggle('on', +c.dataset.c === i));
+  document.querySelectorAll('#grid .ch').forEach(c => c.classList.toggle('on', +c.dataset.c === i));
+  document.querySelectorAll('.md').forEach(m => m.classList.toggle('on', +m.dataset.i === i));
+}
+function restart(){ clearInterval(timer); if (playing) timer = setInterval(() => show((cur + 1) % COLS.length), 3200); }
+function setPlaying(v){ playing = v; $('btnPlay').textContent = v ? '⏸ 一時停止' : '▶ 再生'; restart(); }
+$('btnPlay').onclick = () => setPlaying(!playing);
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('editing')) return;
+  if (e.key === ' '){ e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'ArrowRight'){ show((cur + 1) % COLS.length); restart(); }
+  if (e.key === 'ArrowLeft'){ show((cur + COLS.length - 1) % COLS.length); restart(); }
+});
+
+/* ===========================================
+   INLINE EDITING（E キー or 左上ホバー、Ctrl+S で保存）
+   =========================================== */
+(function(){
+  const hz = $('editHotzone'), bt = $('editToggle'); let hide;
+  const sh = () => { clearTimeout(hide); bt.classList.add('show'); };
+  const later = () => { hide = setTimeout(() => bt.classList.remove('show'), 400); };
+  hz.addEventListener('mouseenter', sh); hz.addEventListener('mouseleave', later);
+  bt.addEventListener('mouseenter', sh); bt.addEventListener('mouseleave', later);
+  const toggle = () => {
+    const on = document.body.classList.toggle('editing');
+    bt.classList.toggle('active', on);
+    document.querySelectorAll('[data-edit], .sr div, .md .an').forEach(el => el.contentEditable = on);
+  };
+  bt.onclick = toggle;
+  addEventListener('keydown', e => {
+    const ed = document.activeElement && document.activeElement.isContentEditable;
+    if ((e.key === 'e' || e.key === 'E') && !ed) toggle();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's'){
+      e.preventDefault();
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'cloud.html'; a.click();
+    }
+  });
+})();
+
+/* 起動 */
+setTimeout(() => { show(0); restart(); }, 1000);
+</script>
+</body>
+</html>
