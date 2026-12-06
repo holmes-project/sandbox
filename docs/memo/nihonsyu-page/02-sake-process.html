@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本酒の製造工程</title>
+  <style>
+    :root {
+      --green: #29483d;
+      --green-soft: #496354;
+      --paper: #f5f5ed;
+      --ink: #34463f;
+      --muted: #68766f;
+      --line: #deded3;
+      --accent: #967b5b;
+      --white: #fffefa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      line-height: 1.9;
+    }
+
+    .hero {
+      padding: 58px max(4%, calc((100% - 1120px) / 2)) 66px;
+      color: #f7f5eb;
+      background: linear-gradient(110deg, #29483d 0%, #345747 68%, #66765d 100%);
+    }
+
+    .eyebrow {
+      margin: 0 0 22px;
+      color: #d9d1ae;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: .22em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 4rem);
+      font-weight: 500;
+      letter-spacing: .08em;
+      line-height: 1.35;
+    }
+
+    .hero-description {
+      margin: 30px 0 0;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      letter-spacing: .04em;
+    }
+
+    main {
+      width: min(100% - 48px, 1080px);
+      margin: 0 auto;
+      padding: 54px 0 76px;
+    }
+
+    section + section { margin-top: 58px; }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin: 0 0 26px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      color: #29483d;
+      font-size: clamp(1.55rem, 3vw, 2rem);
+      font-weight: 500;
+    }
+
+    .section-number {
+      color: var(--accent);
+      font-family: Arial, sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+    }
+
+    .intro {
+      margin: 0 0 30px;
+      font-size: 1.05rem;
+    }
+
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .step {
+      width: min(100%, 760px);
+      padding: 18px 24px;
+      border: 1px solid #e2e0d6;
+      border-radius: 12px;
+      background: var(--white);
+      box-shadow: 0 3px 12px rgba(45, 58, 48, .035);
+      text-align: center;
+    }
+
+    .step-top {
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 3px;
+    }
+
+    .step-number {
+      color: var(--accent);
+      font-family: Arial, sans-serif;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+
+    .step h3 {
+      margin: 0;
+      color: #29483d;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .step p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: .96rem;
+    }
+
+    .arrow {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-family: Arial, sans-serif;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .note {
+      width: min(100%, 760px);
+      margin: 22px auto 0;
+      padding: 16px 20px;
+      border-left: 3px solid #9b896b;
+      background: #eeeee4;
+      color: #59675f;
+      font-size: .94rem;
+    }
+
+    .footer {
+      padding: 24px;
+      border-top: 1px solid var(--line);
+      color: #788078;
+      font-family: Arial, sans-serif;
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 42px 24px 48px; }
+      main { width: min(100% - 32px, 1080px); padding-top: 38px; }
+      .section-heading { gap: 12px; }
+      .step { padding: 15px 14px; }
+      .step-top { gap: 8px; }
+      .step h3 { font-size: 1.1rem; }
+      .step p { font-size: .9rem; }
+      .arrow { height: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">SAKE · BREWING GUIDE</p>
+    <h1>日本酒の製造工程</h1>
+    <p class="hero-description">米から日本酒ができるまでの工程を、順番に見ていきましょう。</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="process-title">
+      <h2 class="section-heading" id="process-title">
+        <span class="section-number">01</span>
+        製造工程
+      </h2>
+      <p class="intro">
+        日本酒は、米・米こうじ・水を主な原料として造られます。
+        原料の準備から発酵、搾り、瓶詰めまで、さまざまな工程を経て完成します。
+      </p>
+
+      <div class="flow" aria-label="日本酒の製造工程">
+        <article class="step">
+          <div class="step-top"><span class="step-number">01</span><h3>精米</h3></div>
+          <p>玄米の外側を削り、酒造りに適した白米にする。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">02</span><h3>洗米・浸漬</h3></div>
+          <p>米を洗って糠を取り除き、水に浸して必要な水分を吸収させる。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">03</span><h3>蒸米</h3></div>
+          <p>米を蒸し、デンプンをこうじ菌の酵素が働きやすい状態にする。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">04</span><h3>製麹（せいきく）</h3></div>
+          <p>蒸米にこうじ菌を繁殖させ、デンプンを糖に分解する酵素を作る。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">05</span><h3>酒母造り</h3></div>
+          <p>酵母を培養し、もろみの発酵に必要な酵母を増やす。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">06</span><h3>仕込み・もろみ発酵</h3></div>
+          <p>蒸米・米こうじ・水・酵母を合わせ、もろみを発酵させる。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">07</span><h3>上槽（じょうそう）</h3></div>
+          <p>発酵したもろみを搾り、日本酒と酒粕に分ける。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">08</span><h3>ろ過・火入れ・貯蔵</h3></div>
+          <p>必要に応じてろ過や加熱処理を行い、タンクなどで貯蔵する。</p>
+        </article>
+        <div class="arrow" aria-hidden="true">↓</div>
+
+        <article class="step">
+          <div class="step-top"><span class="step-number">09</span><h3>瓶詰め・出荷</h3></div>
+          <p>日本酒を瓶に詰め、製品として出荷する。</p>
+        </article>
+      </div>
+
+      <p class="note">
+        ※ろ過・火入れの有無や順番は、酒の種類や製造方法によって異なります。
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">SAKE · BREWING GUIDE</footer>
+</body>
+</html>
