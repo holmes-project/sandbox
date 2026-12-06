@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="日本酒について自由に学び、記録するための目次ページ">
+<title>日本酒のメモ帳</title>
+<style>
+:root {
+    --green: #29483d;
+    --green-light: #496b59;
+    --cream: #f5f4ec;
+    --paper: #fffefa;
+    --accent: #a58a68;
+    --text: #34443d;
+    --muted: #77786f;
+    --border: #deded3;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--cream);
+    font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans JP", sans-serif;
+    line-height: 1.8;
+}
+a { color: inherit; }
+.hero {
+    color: #f8f6ed;
+    background: linear-gradient(115deg, #203e34 0%, #355849 62%, #68765c 100%);
+    padding: 66px max(4%, calc((100% - 1120px) / 2)) 70px;
+}
+.eyebrow {
+    margin: 0 0 26px;
+    color: #d7c9a6;
+    font-size: .78rem;
+    letter-spacing: .22em;
+    font-weight: 600;
+}
+h1 {
+    margin: 0;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    font-size: clamp(2.35rem, 6vw, 4.2rem);
+    font-weight: 500;
+    letter-spacing: .08em;
+    line-height: 1.35;
+}
+.hero-description {
+    margin: 34px 0 0;
+    color: #e6e8df;
+    font-size: clamp(.95rem, 2vw, 1.12rem);
+    letter-spacing: .04em;
+}
+main {
+    width: min(100% - 40px, 1040px);
+    margin: 0 auto;
+    padding: 62px 0 76px;
+}
+.section-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    margin: 0 0 26px;
+    padding: 0 0 22px;
+    border-bottom: 1px solid var(--border);
+    color: #293e35;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    font-weight: 600;
+    letter-spacing: .04em;
+}
+.section-heading .number {
+    color: var(--accent);
+    font-family: Georgia, serif;
+    font-size: .95rem;
+    letter-spacing: .12em;
+}
+.intro {
+    margin: 0 0 30px;
+    color: #626b62;
+    font-size: 1rem;
+}
+.menu-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+}
+.menu-link {
+    display: flex;
+    align-items: center;
+    min-height: 82px;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.menu-link:hover, .menu-link:focus-visible {
+    background: #e9eee7;
+    border-color: #aebcaf;
+    transform: translateY(-2px);
+    outline: none;
+}
+.menu-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #c9c8b8;
+    border-radius: 50%;
+    color: #66745f;
+    font-family: Georgia, serif;
+    font-size: .9rem;
+    letter-spacing: .04em;
+}
+.menu-title {
+    font-weight: 650;
+    line-height: 1.55;
+}
+.arrow {
+    margin-left: auto;
+    padding-left: 10px;
+    color: #8c927f;
+    font-size: 1.25rem;
+}
+footer {
+    padding: 28px 20px 34px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    text-align: center;
+    font-size: .88rem;
+}
+.back-top {
+    display: inline-block;
+    margin-top: 6px;
+    color: #68785f;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+@media (max-width: 650px) {
+    .hero { padding: 48px 22px 50px; }
+    .eyebrow { margin-bottom: 20px; }
+    .hero-description { margin-top: 24px; }
+    main { width: min(100% - 28px, 1040px); padding: 42px 0 54px; }
+    .section-heading { gap: 12px; margin-bottom: 20px; }
+    .menu-list { grid-template-columns: 1fr; gap: 11px; }
+    .menu-link { min-height: 72px; padding: 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .menu-link { transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+    <p class="eyebrow">SAKE · BASIC GUIDE</p>
+    <h1>日本酒のメモ帳</h1>
+    <p class="hero-description">日本酒の基礎から楽しみ方まで、少しずつ知識を深めていきましょう。</p>
+</header>
+
+<main>
+    <section aria-labelledby="contents-title">
+        <h2 class="section-heading" id="contents-title">
+            <span class="number">01</span>
+            <span>目次</span>
+        </h2>
+        <p class="intro">気になる項目を選択すると、それぞれの記事ページへ移動します。</p>
+
+        <nav class="menu-list" aria-label="日本酒の記事一覧">
+            <a class="menu-link" href="01-sake-basic.html">
+                <span class="menu-number">01</span><span class="menu-title">日本酒の基本</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="02-sake-process.html">
+                <span class="menu-number">02</span><span class="menu-title">製造工程</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="03-sake-fermentation.html">
+                <span class="menu-number">03</span><span class="menu-title">発酵の仕組み</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="04-sake-classification.html">
+                <span class="menu-number">04</span><span class="menu-title">日本酒の分類</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="05-sake-polishing.html">
+                <span class="menu-number">05</span><span class="menu-title">精米歩合</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="06-sake-taste.html">
+                <span class="menu-number">06</span><span class="menu-title">味わい</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="07-sake-methods.html">
+                <span class="menu-number">07</span><span class="menu-title">製法の違い</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="08-sake-drinking.html">
+                <span class="menu-number">08</span><span class="menu-title">飲み方</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+            <a class="menu-link" href="09-sake-glossary.html">
+                <span class="menu-number">09</span><span class="menu-title">用語集</span><span class="arrow" aria-hidden="true">→</span>
+            </a>
+        </nav>
+    </section>
+</main>
+
+<footer>
+    <p>日本酒のメモ帳</p>
+    <a class="back-top" href="#top">ページ上部へ戻る ↑</a>
+</footer>
+</body>
+</html>

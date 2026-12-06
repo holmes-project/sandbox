@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="日本酒の基本を初心者向けに解説。日本酒の定義、原料、醸造酒としての特徴を紹介します。">
+<title>日本酒の基礎知識｜01 日本酒の基本</title>
+<style>
+:root {
+  --ink: #29372f;
+  --muted: #68756c;
+  --green: #385849;
+  --green-soft: #e8eee8;
+  --brown: #8a6848;
+  --paper: #f7f5ee;
+  --card: #fffefa;
+  --line: #deded2;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: -apple-system, BlinkMacSystemFont, "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  line-height: 1.9;
+  letter-spacing: .025em;
+}
+.hero {
+  padding: 64px 22px 58px;
+  color: #f8f6ed;
+  background: linear-gradient(125deg, #243d32, #456552 68%, #7d8060);
+}
+.hero-inner, main, footer { width: min(100% - 36px, 860px); margin: auto; }
+.eyebrow { margin: 0 0 12px; color: #d7c69b; font-size: .78rem; letter-spacing: .2em; }
+h1 {
+  margin: 0;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: clamp(2rem, 6vw, 3.3rem);
+  font-weight: 600;
+  letter-spacing: .09em;
+}
+.hero-lead { max-width: 650px; margin: 18px 0 0; color: #e4e9e0; }
+main { padding: 48px 0 70px; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.section-no { color: var(--brown); font-size: .9rem; font-weight: 700; letter-spacing: .12em; }
+h2 {
+  margin: 0;
+  font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 600;
+}
+.lead { color: #4c5d51; font-size: 1.08rem; }
+h3 { margin: 0 0 8px; color: var(--green); font-size: 1.05rem; }
+p { margin: 10px 0; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin: 26px 0; }
+.card {
+  padding: 19px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+.card p { margin: 0; color: #59665d; font-size: .94rem; }
+.diagram, .note {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--card);
+}
+.diagram-title { margin: 0 0 15px; color: var(--brown); font-size: .8rem; font-weight: 700; letter-spacing: .12em; }
+.raw-materials {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  text-align: center;
+}
+.material {
+  padding: 17px 10px;
+  border-radius: 10px;
+  background: var(--green-soft);
+}
+.material strong { display: block; color: var(--green); font-size: 1.05rem; }
+.material span { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
+.plus { align-self: center; color: var(--brown); font-weight: 700; }
+.note { background: #f1eee3; border-color: #e5ddc9; }
+.note strong { color: var(--brown); }
+footer {
+  padding: 22px 0 34px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .82rem;
+}
+@media (max-width: 600px) {
+  .hero { padding: 48px 0; }
+  .grid { grid-template-columns: 1fr; }
+  .raw-materials { gap: 6px; }
+  .material { padding: 14px 6px; }
+}
+@media print {
+  body { background: white; }
+  .hero { padding: 30px; print-color-adjust: exact; }
+  .card, .diagram, .note { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">SAKE · BASIC GUIDE</p>
+    <h1>日本酒の基礎知識</h1>
+    <p class="hero-lead">まずは日本酒とは何か、どのような原料から造られるのかを押さえましょう。</p>
+  </div>
+</header>
+
+<main>
+  <section id="basic">
+    <div class="section-head">
+      <span class="section-no">01</span>
+      <h2>日本酒の基本</h2>
+    </div>
+
+    <p class="lead">日本酒は、米・米麹・水を主な原料として、酵母の働きによって造られる日本の代表的な<strong>醸造酒</strong>です。</p>
+    <p>醸造酒とは、原料に含まれる糖を酵母などの微生物に発酵させ、アルコールを生成するお酒のことです。ビールやワインも醸造酒に分類されます。</p>
+
+    <div class="grid">
+      <article class="card">
+        <h3>お酒の分類</h3>
+        <p>日本酒は醸造酒です。原料を発酵させて造り、蒸留によってアルコールを取り出す焼酎やウイスキーとは製法が異なります。</p>
+      </article>
+      <article class="card">
+        <h3>主な原料</h3>
+        <p>基本となる原料は米・米麹・水です。種類によっては、醸造アルコールを加えて造るものもあります。</p>
+      </article>
+      <article class="card">
+        <h3>アルコール度数</h3>
+        <p>一般的な日本酒は、アルコール分が15〜16度前後のものが多く見られます。商品によって度数は異なります。</p>
+      </article>
+      <article class="card">
+        <h3>味わいの特徴</h3>
+        <p>甘味・酸味・旨味・苦味・香りなどが組み合わさり、原料や製法、貯蔵方法によって多様な味わいが生まれます。</p>
+      </article>
+    </div>
+
+    <div class="diagram">
+      <p class="diagram-title">日本酒の主な原料</p>
+      <div class="raw-materials">
+        <div class="material"><strong>米</strong><span>酒のもとになる成分</span></div>
+        <div class="material"><strong>米麹</strong><span>米のでんぷんを糖に変える</span></div>
+        <div class="material"><strong>水</strong><span>仕込みや発酵に使う</span></div>
+      </div>
+    </div>
+
+    <h3>日本酒造りの大きな特徴</h3>
+    <p>米には、酵母がそのまま利用できる糖がほとんど含まれていません。そのため、米のでんぷんを麹の酵素によって糖に分解し、その糖を酵母がアルコールに変える必要があります。</p>
+    <div class="note">
+      <strong>覚えておきたいポイント</strong>
+      <p>日本酒では「でんぷんを糖に変える働き」と「糖をアルコールに変える働き」が、同じ仕込みの中で並行して進みます。この仕組みは、次の項目「発酵の仕組み」で詳しく扱います。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>日本酒の基礎知識 — 01 日本酒の基本</p>
+</footer>
+</body>
+</html>
