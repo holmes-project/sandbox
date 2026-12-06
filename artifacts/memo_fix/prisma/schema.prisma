@@ -1,0 +1,21 @@
+// Prisma スキーマ定義
+// テーブルは sql/02_create_table.sql で作成する（このスキーマと同じ構造）
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Memo {
+  id        Int      @id @default(autoincrement())
+  content   String   @db.VarChar(16)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@index([createdAt], map: "idx_memos_created_at")
+  @@map("memos")
+}

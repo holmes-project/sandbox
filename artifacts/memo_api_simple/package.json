@@ -1,0 +1,12 @@
+{
+  "name": "memo-api",
+  "version": "1.0.0",
+  "description": "Simple memo JSON API server (Read only)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

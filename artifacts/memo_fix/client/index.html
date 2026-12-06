@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>メモ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>メモ</h1>
+      <span id="memo-count" class="count"></span>
+    </header>
+
+    <!-- F1: メモ作成 -->
+    <form id="create-form" class="create-form" autocomplete="off">
+      <div class="input-wrap">
+        <input id="create-input" type="text" placeholder="メモを入力（16文字まで）" aria-label="メモ本文">
+        <span id="create-counter" class="counter">0/16</span>
+      </div>
+      <button type="submit" id="create-button" class="btn btn-primary">追加</button>
+    </form>
+
+    <!-- エラーメッセージ -->
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <!-- F2: メモ一覧（F4 編集 / F5 削除） -->
+    <ul id="memo-list" class="memo-list"></ul>
+    <p id="empty" class="empty" hidden>メモはまだありません</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
