@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="日本酒の発酵の仕組みを、麹菌・酵母・糖化・アルコール発酵の働きから解説します。">
+  <title>日本酒の発酵の仕組み</title>
+  <style>
+    :root {
+      --green-deep: #25483b;
+      --green-mid: #526b50;
+      --paper: #f5f4ec;
+      --paper-light: #fffefa;
+      --ink: #343b35;
+      --muted: #6c756d;
+      --accent: #9a7958;
+      --line: #deded3;
+      --green-pale: #e8eee7;
+      --gold-pale: #f1eadc;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      line-height: 1.9;
+      letter-spacing: .025em;
+    }
+
+    .hero {
+      min-height: 330px;
+      padding: 58px max(4vw, 24px) 62px;
+      color: #f8f6ed;
+      background: linear-gradient(112deg, #25483b 0%, #345848 62%, #65765a 100%);
+    }
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 22px;
+      color: #d9d0ad;
+      font-size: .82rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      font-size: clamp(2.25rem, 5vw, 4rem);
+      font-weight: 500;
+      letter-spacing: .09em;
+      line-height: 1.35;
+    }
+    .hero-lead {
+      max-width: 850px;
+      margin: 28px 0 0;
+      color: #e7e9df;
+      font-size: clamp(.98rem, 2vw, 1.15rem);
+    }
+
+    main { max-width: 1120px; margin: 0 auto; padding: 48px 24px 76px; }
+    .toc {
+      margin: 0 0 54px;
+      padding: 24px 28px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255, 254, 250, .78);
+    }
+    .toc-title {
+      margin: 0 0 14px;
+      color: var(--green-deep);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .toc ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 28px;
+      margin: 0;
+      padding-left: 1.5rem;
+    }
+    .toc a { color: #52675a; text-decoration-color: #b9c2b7; text-underline-offset: 4px; }
+    .toc a:hover { color: #9a7958; }
+
+    section { margin: 0 0 58px; scroll-margin-top: 20px; }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin: 0 0 26px;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+      color: #273d33;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      font-size: clamp(1.55rem, 3vw, 2.1rem);
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .section-number {
+      color: var(--accent);
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      white-space: nowrap;
+    }
+    p { margin: 0 0 16px; }
+    .lead { color: #59665d; font-size: 1.08rem; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+    .card {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--paper-light);
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      color: var(--green-deep);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .card p:last-child { margin-bottom: 0; }
+    .small-label {
+      display: inline-block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    .process {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin: 26px 0;
+    }
+    .process-step {
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 12px;
+      border: 1px solid #d8dfd5;
+      border-radius: 13px;
+      background: var(--green-pale);
+      text-align: center;
+    }
+    .process-step strong { color: var(--green-deep); font-size: 1.08rem; }
+    .process-step span { color: var(--muted); font-size: .85rem; }
+    .process-arrow { color: var(--accent); font-size: 1.5rem; }
+    .note {
+      padding: 18px 22px;
+      border-left: 4px solid #9a7958;
+      border-radius: 0 10px 10px 0;
+      background: var(--gold-pale);
+      color: #5d5649;
+    }
+
+    .reaction {
+      margin: 14px 0 0;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: #f0f1e9;
+      color: #31483b;
+      font-family: Georgia, "Yu Mincho", serif;
+      font-size: clamp(.95rem, 2vw, 1.2rem);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .reaction-caption { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+
+    .parallel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 24px 0;
+    }
+    .parallel-box {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--paper-light);
+      text-align: center;
+    }
+    .parallel-box strong { display: block; color: var(--green-deep); font-size: 1.1rem; }
+    .parallel-box span { color: var(--muted); font-size: .9rem; }
+    .parallel-result {
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--green-deep);
+      color: #fff;
+      text-align: center;
+    }
+    .parallel-result strong { display: block; font-size: 1.15rem; }
+
+    details {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255, 254, 250, .8);
+    }
+    summary {
+      padding: 13px 18px;
+      color: var(--green-deep);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    details p { padding: 0 18px 16px; margin: 0; }
+
+    footer {
+      padding: 28px 24px 42px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+    .back-link {
+      display: inline-block;
+      color: #52675a;
+      text-decoration: underline;
+      text-decoration-color: #aeb9ac;
+      text-underline-offset: 5px;
+    }
+    .back-link:hover { color: #9a7958; }
+    .footer-note { margin: 14px 0 0; color: #92978e; font-size: .78rem; }
+
+    @media (max-width: 680px) {
+      .hero { min-height: auto; padding: 42px 22px 46px; }
+      main { padding: 34px 16px 54px; }
+      .toc { padding: 20px; margin-bottom: 42px; }
+      .toc ol { grid-template-columns: 1fr; gap: 5px; }
+      .card-grid, .parallel { grid-template-columns: 1fr; }
+      .process { grid-template-columns: 1fr; gap: 6px; }
+      .process-step { min-height: 92px; }
+      .process-arrow { transform: rotate(90deg); text-align: center; line-height: 1.2; }
+      .section-heading { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">SAKE · FERMENTATION GUIDE</p>
+      <h1>日本酒の発酵の仕組み</h1>
+      <p class="hero-lead">麹菌と酵母の働きから、日本酒が生まれる発酵のメカニズムを見ていきましょう。</p>
+    </div>
+  </header>
+
+  <main>
+    <nav class="toc" aria-label="目次">
+      <h2 class="toc-title">目次</h2>
+      <ol>
+        <li><a href="#section-01">日本酒の発酵とは</a></li>
+        <li><a href="#section-02">発酵の基本的な流れ</a></li>
+        <li><a href="#section-03">麹菌と酵母の役割</a></li>
+        <li><a href="#section-04">化学反応の仕組み</a></li>
+        <li><a href="#section-05">並行複発酵とは</a></li>
+      </ol>
+    </nav>
+
+    <section id="section-01">
+      <h2 class="section-heading"><span class="section-number">01</span>日本酒の発酵とは</h2>
+      <p class="lead">日本酒は、米・米麹・水を主な原料として、麹菌が作る酵素と酵母の働きによって造られる醸造酒です。</p>
+      <p>米に含まれるでんぷんは、そのままでは酵母がアルコール発酵に利用できません。そこで、まず麹菌が作る酵素によって、でんぷんをブドウ糖などの糖に分解します。その糖を酵母が利用し、アルコールを生成します。</p>
+      <div class="note">日本酒づくりの大きな特徴は、でんぷんを糖に変える「糖化」と、糖をアルコールに変える「アルコール発酵」が、同じ醪（もろみ）の中で並行して進むことです。</div>
+    </section>
+
+    <section id="section-02">
+      <h2 class="section-heading"><span class="section-number">02</span>発酵の基本的な流れ</h2>
+      <p>日本酒の発酵では、米のでんぷんから糖が作られ、その糖を酵母がアルコールへと変換します。</p>
+      <div class="process" aria-label="でんぷんからアルコールが生成される流れ">
+        <div class="process-step"><strong>米のでんぷん</strong><span>原料に含まれる成分</span></div>
+        <div class="process-arrow" aria-hidden="true">→</div>
+        <div class="process-step"><strong>ブドウ糖など</strong><span>麹菌の酵素による糖化</span></div>
+        <div class="process-arrow" aria-hidden="true">→</div>
+        <div class="process-step"><strong>アルコール</strong><span>酵母による発酵</span></div>
+      </div>
+      <p>酵母は糖を分解して、エタノール（アルコール）と二酸化炭素を生成します。発酵が進むにつれて、醪の中にアルコールやさまざまな香味成分が蓄積していきます。</p>
+      <details>
+        <summary>「醪（もろみ）」とは？</summary>
+        <p>蒸米・米麹・水などを合わせ、発酵が進んでいる状態のものです。日本酒の醪の中では、糖化とアルコール発酵が同時に進みます。</p>
+      </details>
+    </section>
+
+    <section id="section-03">
+      <h2 class="section-heading"><span class="section-number">03</span>麹菌と酵母の役割</h2>
+      <p>日本酒の発酵を支える主役は、麹菌と酵母です。それぞれ異なる役割を担っています。</p>
+      <div class="card-grid">
+        <article class="card">
+          <span class="small-label">KOJI MOLD</span>
+          <h3>麹菌（こうじきん）</h3>
+          <p>米に繁殖した麹菌は、アミラーゼなどのでんぷん分解酵素を作ります。</p>
+          <p><strong>主な役割：</strong>米のでんぷんをブドウ糖などの糖に分解する「糖化」を進めます。</p>
+        </article>
+        <article class="card">
+          <span class="small-label">YEAST</span>
+          <h3>酵母（こうぼ）</h3>
+          <p>酵母は、糖を取り込んで代謝し、アルコール発酵を行います。</p>
+          <p><strong>主な役割：</strong>糖からエタノールと二酸化炭素を生成します。</p>
+        </article>
+      </div>
+      <details>
+        <summary>麹菌と酵母はどう協力する？</summary>
+        <p>麹菌が酵素によって糖を作り、その糖を酵母が利用します。麹菌による糖の供給と、酵母による糖の消費が並行して進むことで、日本酒の発酵が成り立ちます。</p>
+      </details>
+    </section>
+
+    <section id="section-04">
+      <h2 class="section-heading"><span class="section-number">04</span>化学反応の仕組み</h2>
+      <p>糖化とアルコール発酵を、化学反応式で見てみましょう。</p>
+      <article class="card">
+        <span class="small-label">REACTION 01</span>
+        <h3>糖化：でんぷんからブドウ糖へ</h3>
+        <p>麹菌が作るアミラーゼなどの酵素が、でんぷんを分解します。</p>
+        <div class="reaction">(C₆H₁₀O₅)ₙ ＋ nH₂O → nC₆H₁₂O₆</div>
+        <p class="reaction-caption">でんぷん ＋ 水 → ブドウ糖（簡略化した反応式）</p>
+      </article>
+      <article class="card" style="margin-top:18px;">
+        <span class="small-label">REACTION 02</span>
+        <h3>アルコール発酵：ブドウ糖からエタノールへ</h3>
+        <p>酵母がブドウ糖を代謝し、エタノールと二酸化炭素を生成します。</p>
+        <div class="reaction">C₆H₁₂O₆ → 2C₂H₅OH ＋ 2CO₂</div>
+        <p class="reaction-caption">ブドウ糖 → エタノール ＋ 二酸化炭素</p>
+      </article>
+    </section>
+
+    <section id="section-05">
+      <h2 class="section-heading"><span class="section-number">05</span>並行複発酵とは</h2>
+      <p class="lead">日本酒の最大の特徴のひとつが、糖化とアルコール発酵が同時に進む「並行複発酵」です。</p>
+      <p>日本酒の醪の中では、麹菌の酵素が米のでんぷんを糖に分解する一方で、酵母は生成された糖を使ってアルコール発酵を行います。この2つの反応が同時並行で進みます。</p>
+      <div class="parallel">
+        <div class="parallel-box">
+          <span class="small-label">PROCESS A</span>
+          <strong>糖化</strong>
+          <span>麹菌の酵素</span>
+          <p>でんぷん → 糖</p>
+        </div>
+        <div class="parallel-box">
+          <span class="small-label">PROCESS B</span>
+          <strong>アルコール発酵</strong>
+          <span>酵母</span>
+          <p>糖 → エタノール＋CO₂</p>
+        </div>
+      </div>
+      <div class="parallel-result">
+        <strong>2つの反応が同時に進行</strong>
+        <span>これが「並行複発酵」</span>
+      </div>
+      <details>
+        <summary>ビールやワインとの違いは？</summary>
+        <p>ワインはブドウにもともと含まれる糖を酵母が発酵させます。ビールは一般に、麦芽の酵素で糖を作る糖化工程の後に、酵母による発酵を行います。一方、日本酒では醪の中で糖化とアルコール発酵が並行して進みます。</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <a class="back-link" href="../../index.html">← トップページに戻る</a>
+    <p class="footer-note">SAKE · FERMENTATION GUIDE</p>
+  </footer>
+</body>
+</html>
