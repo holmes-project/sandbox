@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日本酒の分類</title>
+  <style>
+    :root {
+      --green: #29483c;
+      --green-deep: #203c32;
+      --cream: #f5f4ec;
+      --paper: #fffefa;
+      --ink: #263a32;
+      --muted: #68766e;
+      --line: #deded3;
+      --gold: #a58a61;
+      --soft-green: #edf2eb;
+      --soft-blue: #edf1f3;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      line-height: 1.9;
+      letter-spacing: .025em;
+    }
+    .hero {
+      padding: 62px max(5vw, 24px) 66px;
+      color: #f8f7ef;
+      background: linear-gradient(112deg, var(--green-deep), #385849 72%, #69745b);
+    }
+    .eyebrow {
+      margin: 0 0 24px;
+      color: #d9d0b2;
+      font: 500 12px/1.4 Arial, sans-serif;
+      letter-spacing: .22em;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 6vw, 4.15rem);
+      font-weight: 500;
+      letter-spacing: .12em;
+      line-height: 1.35;
+    }
+    .hero p {
+      margin: 28px 0 0;
+      color: #e5e9e2;
+      font-size: clamp(.95rem, 2vw, 1.15rem);
+    }
+    main {
+      width: min(1120px, 100%);
+      margin: 0 auto;
+      padding: 20px 28px 72px;
+    }
+    section { margin: 52px 0 0; }
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin: 0 0 28px;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+      font-size: clamp(1.45rem, 3vw, 2rem);
+      font-weight: 500;
+      letter-spacing: .08em;
+    }
+    .section-heading .number {
+      color: #987b55;
+      font: 600 15px/1 Arial, sans-serif;
+      letter-spacing: .12em;
+    }
+    p { margin: 0 0 16px; }
+    .lead { color: #53635a; font-size: 1.02rem; }
+    .note {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-left: 3px solid var(--gold);
+      background: #eeeee5;
+      color: #5c675f;
+      font-size: .9rem;
+    }
+    .two-columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 26px;
+    }
+    .category-card {
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 5px 18px rgba(35, 55, 43, .035);
+    }
+    .category-card.pure { border-top: 4px solid #66836e; }
+    .category-card.added { border-top: 4px solid #82939a; }
+    .category-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .category-card .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: .88rem;
+    }
+    .name-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .name-list li {
+      padding: 8px 10px;
+      background: #f4f5ef;
+      border-radius: 7px;
+      font-size: .9rem;
+      text-align: center;
+    }
+    .category-card.added .name-list li { background: #f1f3f4; }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+    }
+    table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+      font-size: .92rem;
+    }
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e8e8df;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e9eee7;
+      color: #3b5145;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafaf5; }
+    .group-label {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: var(--soft-green);
+      color: #49654f;
+      font-size: .78rem;
+      white-space: nowrap;
+    }
+    .group-label.added {
+      background: var(--soft-blue);
+      color: #536d77;
+    }
+    .subheading {
+      margin: 26px 0 10px;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .polish-intro { margin-bottom: 24px; }
+    .rice-panel {
+      padding: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .rice-examples {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .rice-item {
+      padding: 15px 10px;
+      background: #f7f7f1;
+      border-radius: 10px;
+      text-align: center;
+    }
+    .rice-item strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #405b49;
+      font: 600 1.25rem/1.3 Arial, sans-serif;
+    }
+    .rice-visual {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 10px;
+      border: 1px solid #c8c4a8;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 50% 45%, #fffdf1 0 31%, #e7dfc2 32% 45%, #c4a978 46% 54%, transparent 55%),
+        #eee8d6;
+      position: relative;
+    }
+    .rice-visual::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(103, 86, 54, .45);
+      border-radius: 50%;
+    }
+    .rice-item small { display: block; color: var(--muted); font-size: .8rem; }
+    .rice-caption {
+      margin: 18px 0 0;
+      color: #5f6b63;
+      font-size: .9rem;
+      text-align: center;
+    }
+    .formula {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 14px;
+      background: #eef1e9;
+      border-radius: 9px;
+      font-size: .94rem;
+    }
+    .formula b { color: #365744; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .summary-card {
+      padding: 20px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .summary-card h3 {
+      margin: 0 0 7px;
+      font-size: 1.05rem;
+    }
+    .summary-card p { margin: 0; color: #5d6a61; font-size: .9rem; }
+    footer {
+      padding: 28px 20px;
+      background: #e9e9df;
+      color: #718076;
+      text-align: center;
+      font: 11px/1.8 Arial, sans-serif;
+      letter-spacing: .12em;
+    }
+    @media (max-width: 700px) {
+      .hero { padding: 46px 24px 48px; }
+      main { padding: 8px 18px 54px; }
+      section { margin-top: 40px; }
+      .two-columns, .summary-grid { grid-template-columns: 1fr; }
+      .rice-examples { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .category-card { padding: 20px; }
+      .section-heading { gap: 12px; }
+    }
+    @media (max-width: 380px) {
+      .name-list { grid-template-columns: 1fr; }
+      .rice-panel { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">SAKE · CLASSIFICATION GUIDE</p>
+    <h1>日本酒の分類</h1>
+    <p>日本酒の種類や特徴、分類の違いを理解しましょう。</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="section-01">
+      <h2 class="section-heading" id="section-01"><span class="number">01</span> 特定名称酒の分類</h2>
+      <p class="lead">
+        日本酒のうち、原料や製造方法などの一定の条件を満たしたものは「特定名称酒」と呼ばれます。
+        特定名称酒は8種類あり、醸造アルコールを添加しない「純米酒系」と、添加する「本醸造酒系」に大きく分けて整理できます。
+      </p>
+      <div class="two-columns">
+        <article class="category-card pure">
+          <h3>純米酒系</h3>
+          <p class="sub">米・米麹・水を原料とし、醸造アルコールを添加しない</p>
+          <ul class="name-list">
+            <li>純米酒</li>
+            <li>特別純米酒</li>
+            <li>純米吟醸酒</li>
+            <li>純米大吟醸酒</li>
+          </ul>
+        </article>
+        <article class="category-card added">
+          <h3>本醸造酒系</h3>
+          <p class="sub">米・米麹・水に、定められた範囲で醸造アルコールを添加する</p>
+          <ul class="name-list">
+            <li>本醸造酒</li>
+            <li>特別本醸造酒</li>
+            <li>吟醸酒</li>
+            <li>大吟醸酒</li>
+          </ul>
+        </article>
+      </div>
+      <p class="note">
+        ※「純米酒系」「本醸造酒系」は8種類を理解しやすくするための整理です。特定名称の要件は、精米歩合だけでなく、原料や製造方法なども関係します。
+      </p>
+    </section>
+
+    <section aria-labelledby="section-02">
+      <h2 class="section-heading" id="section-02"><span class="number">02</span> 特定名称酒の比較</h2>
+      <p>8種類の主な違いを、原料と精米歩合を中心に比較します。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>分類</th>
+              <th>醸造アルコール</th>
+              <th>精米歩合</th>
+              <th>特徴・要件のポイント</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>純米酒</strong></td>
+              <td>なし</td>
+              <td>規定なし</td>
+              <td>米・米麹・水を原料とする</td>
+            </tr>
+            <tr>
+              <td><strong>特別純米酒</strong></td>
+              <td>なし</td>
+              <td>60%以下、または特別な製造方法</td>
+              <td>特別な製法・原料などの内容を表示する</td>
+            </tr>
+            <tr>
+              <td><strong>純米吟醸酒</strong></td>
+              <td>なし</td>
+              <td>60%以下</td>
+              <td>吟醸造りによる、固有の香味と色沢</td>
+            </tr>
+            <tr>
+              <td><strong>純米大吟醸酒</strong></td>
+              <td>なし</td>
+              <td>50%以下</td>
+              <td>吟醸造りによる、固有の香味と色沢</td>
+            </tr>
+            <tr>
+              <td><strong>本醸造酒</strong></td>
+              <td>あり</td>
+              <td>70%以下</td>
+              <td>醸造アルコールの使用量は白米重量の10%以下</td>
+            </tr>
+            <tr>
+              <td><strong>特別本醸造酒</strong></td>
+              <td>あり</td>
+              <td>60%以下、または特別な製造方法</td>
+              <td>特別な製法・原料などの内容を表示する</td>
+            </tr>
+            <tr>
+              <td><strong>吟醸酒</strong></td>
+              <td>あり</td>
+              <td>60%以下</td>
+              <td>吟醸造りによる、固有の香味と色沢</td>
+            </tr>
+            <tr>
+              <td><strong>大吟醸酒</strong></td>
+              <td>あり</td>
+              <td>50%以下</td>
+              <td>吟醸造りによる、固有の香味と色沢</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        ※精米歩合は、玄米を削った後に残る白米の割合です。「60%以下」は、玄米の外側を40%以上削っていることを表します。
+        特別純米酒・特別本醸造酒は、精米歩合60%以下または特別な製造方法等の要件があり、その内容の表示が必要です。
+      </p>
+    </section>
+
+    <section aria-labelledby="section-03">
+      <h2 class="section-heading" id="section-03"><span class="number">03</span> 精米歩合とは？</h2>
+      <p class="polish-intro">
+        精米歩合とは、精米後に残った白米が、精米前の玄米に対して何%あるかを示す数値です。
+        数値が小さいほど、米の外側を多く削ったことになります。
+      </p>
+      <div class="rice-panel">
+        <div class="rice-examples">
+          <div class="rice-item">
+            <strong>70%</strong>
+            <div class="rice-visual" aria-hidden="true"></div>
+            <small>残る米 70%</small>
+            <small>削った部分 30%</small>
+          </div>
+          <div class="rice-item">
+            <strong>60%</strong>
+            <div class="rice-visual" aria-hidden="true"></div>
+            <small>残る米 60%</small>
+            <small>削った部分 40%</small>
+          </div>
+          <div class="rice-item">
+            <strong>50%</strong>
+            <div class="rice-visual" aria-hidden="true"></div>
+            <small>残る米 50%</small>
+            <small>削った部分 50%</small>
+          </div>
+          <div class="rice-item">
+            <strong>40%</strong>
+            <div class="rice-visual" aria-hidden="true"></div>
+            <small>残る米 40%</small>
+            <small>削った部分 60%</small>
+          </div>
+        </div>
+        <p class="rice-caption">精米歩合の数字 ＝ 精米後に残った米の割合</p>
+        <div class="formula">
+          <span>玄米 100%</span><span>−</span><b>削った割合</b><span>＝</span><b>精米歩合</b>
+        </div>
+      </div>
+      <p class="note">
+        精米歩合が低い酒は、米の外側をより多く削っています。ただし、精米歩合の数字だけで味や品質の良し悪しが決まるわけではありません。
+      </p>
+    </section>
+
+    <section aria-labelledby="section-04">
+      <h2 class="section-heading" id="section-04"><span class="number">04</span> まとめ</h2>
+      <div class="summary-grid">
+        <article class="summary-card">
+          <h3>特定名称酒は8種類</h3>
+          <p>純米酒系4種類と、本醸造酒系4種類に分けて整理できます。</p>
+        </article>
+        <article class="summary-card">
+          <h3>純米酒とアルコール添加</h3>
+          <p>純米酒は醸造アルコールを添加しません。本醸造酒系は一定の条件のもとで添加します。</p>
+        </article>
+        <article class="summary-card">
+          <h3>精米歩合の意味</h3>
+          <p>精米後に残った白米の割合です。60%なら玄米の外側を40%削っています。</p>
+        </article>
+        <article class="summary-card">
+          <h3>数字だけで決まらない</h3>
+          <p>特定名称の区分には、原料・精米歩合・吟醸造りなど複数の条件が関係します。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>SAKE · CLASSIFICATION GUIDE</footer>
+</body>
+</html>
