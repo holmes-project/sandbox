@@ -1,0 +1,20 @@
+// Prisma スキーマ
+// テーブルは sql/ 配下のSQLで作成済みのため、マイグレーションは使わず `prisma generate` のみ実行する
+// 実行時の接続URLは src/lib/prisma.js で DB_HOST / DB_USER / DB_PASSWORD 等から組み立てて上書きする
+// (下の DATABASE_URL は .env に設定不要)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Memo {
+  id      Int    @id @default(autoincrement())
+  content String @db.VarChar(16)
+
+  @@map("memos")
+}
