@@ -1,0 +1,29 @@
+{
+  "name": "memo-api",
+  "version": "1.0.0",
+  "description": "XXシステム向け 簡易JSON APサーバ（メモCRUD）",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "prisma:generate": "prisma generate --schema src/prisma/schema.prisma",
+    "postinstall": "prisma generate --schema src/prisma/schema.prisma",
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --watch --env-file=.env src/server.js"
+  },
+  "engines": {
+    "node": ">=20.6.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.0"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true
+  }
+}

@@ -1,0 +1,16 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// テーブル memos（DBは sql/*.sql で作成済みのものを利用）
+model Memo {
+  id      Int    @id @default(autoincrement()) @map("Id")
+  content String @map("Content") @db.VarChar(16)
+
+  @@map("memos")
+}

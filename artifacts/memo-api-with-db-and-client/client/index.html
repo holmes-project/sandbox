@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memo API Client</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Memo API Client</h1>
+
+  <label>ID <input id="id" type="number" min="1" placeholder="例: 1"></label>
+  <label>Content <input id="content" maxlength="16" placeholder="1〜16文字"></label>
+
+  <div class="actions">
+    <button data-action="list">一覧取得</button>
+    <button data-action="get">1件取得</button>
+    <button data-action="create">作成</button>
+    <button data-action="update">更新</button>
+    <button data-action="remove">削除</button>
+  </div>
+
+  <pre id="result">ボタンを押すと結果が表示されます</pre>
+
+  <script src="app.js"></script>
+</body>
+</html>
