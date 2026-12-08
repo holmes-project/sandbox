@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="日本酒の甘辛や濃淡、香り、味わいを左右する要素を学ぶ解説ページです。">
+  <title>日本酒の味わい｜SAKE BASIC GUIDE</title>
+  <style>
+    :root {
+      --green: #29483d;
+      --green-light: #526b58;
+      --ink: #26352f;
+      --muted: #65716a;
+      --paper: #f5f4ec;
+      --card: #fffefa;
+      --line: #deded3;
+      --gold: #a4875e;
+      --pale-green: #e8eee7;
+      --pale-gold: #f2ecdf;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      line-height: 1.9;
+      letter-spacing: .035em;
+    }
+
+    .hero {
+      min-height: 350px;
+      padding: 62px max(4%, calc((100% - 1120px) / 2)) 68px;
+      color: #f8f6ed;
+      background: linear-gradient(112deg, #29483d 0%, #36594a 62%, #66735b 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 24px;
+      color: #d9cfad;
+      font-size: .82rem;
+      letter-spacing: .22em;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      font-size: clamp(2.3rem, 6vw, 4.2rem);
+      font-weight: 500;
+      letter-spacing: .09em;
+      line-height: 1.35;
+    }
+
+    .hero .lead {
+      max-width: 800px;
+      margin: 28px 0 0;
+      color: #e7e8df;
+      font-size: clamp(.95rem, 2vw, 1.12rem);
+    }
+
+    main {
+      width: min(100% - 48px, 1120px);
+      margin: 0 auto;
+      padding: 56px 0 80px;
+    }
+
+    .section {
+      margin: 0 0 58px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      margin: 0 0 28px;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .number {
+      color: var(--gold);
+      font-size: .95rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      white-space: nowrap;
+    }
+
+    h2 {
+      margin: 0;
+      color: #293b33;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      font-size: clamp(1.45rem, 3vw, 2.05rem);
+      font-weight: 600;
+      letter-spacing: .06em;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      color: #34483e;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      font-size: 1.18rem;
+    }
+
+    p { margin: 0 0 16px; }
+
+    .intro {
+      color: #53645b;
+      font-size: 1.03rem;
+      margin-bottom: 24px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 22px 22px 20px;
+      background: var(--card);
+      border: 1px solid #e1e0d6;
+      border-radius: 15px;
+      box-shadow: 0 4px 14px rgba(48, 58, 49, .035);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--pale-green);
+      color: #496454;
+      font-size: .76rem;
+      letter-spacing: .08em;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .compare-card {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+    }
+
+    .compare-card h3 {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .compare-card .sub {
+      color: var(--gold);
+      font-size: .82rem;
+      margin-bottom: 12px;
+    }
+
+    .scale {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 20px 0 14px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+
+    .scale-line {
+      flex: 1;
+      height: 8px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #d9c9a7, #8da28c);
+      position: relative;
+    }
+
+    .scale-line::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 22%;
+      width: 13px;
+      height: 13px;
+      border: 3px solid #fffefa;
+      border-radius: 50%;
+      background: #8b7957;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 1px #8b7957;
+    }
+
+    .scale-line.right::after { left: 78%; }
+
+    .taste-axis {
+      margin: 20px 0 24px;
+      padding: 22px;
+      border-radius: 15px;
+      background: #eeeee5;
+    }
+
+    .axis-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .axis-track {
+      height: 12px;
+      margin: 12px 0 9px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #d9c79f 0%, #e7e4d7 50%, #8da394 100%);
+    }
+
+    .axis-note {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .type-card {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+    }
+
+    .type-mark {
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--pale-green);
+      color: #3f5c4c;
+      font-family: "Yu Mincho", serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .type-card:nth-child(2) .type-mark,
+    .type-card:nth-child(4) .type-mark {
+      background: var(--pale-gold);
+      color: #8a704c;
+    }
+
+    .type-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .aroma-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .aroma-card {
+      padding: 20px 17px;
+      border-radius: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+
+    .aroma-symbol {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 12px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--pale-gold);
+      color: #826b48;
+      font-family: serif;
+      font-size: 1.2rem;
+    }
+
+    .aroma-card p { color: var(--muted); font-size: .88rem; margin: 0; }
+
+    .factor-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 24px;
+      padding: 8px 24px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--card);
+    }
+
+    .factor {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 12px;
+      padding: 17px 0;
+      border-bottom: 1px solid #e9e8df;
+    }
+
+    .factor:nth-last-child(-n+2) { border-bottom: 0; }
+    .factor strong { color: #435b4c; }
+    .factor span { color: var(--muted); font-size: .9rem; }
+
+    .note {
+      margin-top: 18px;
+      padding: 17px 20px;
+      border-left: 4px solid #a58b61;
+      background: #efede3;
+      color: #5d6258;
+      font-size: .9rem;
+    }
+
+    .summary {
+      margin-top: 64px;
+      padding: 30px;
+      border-radius: 15px;
+      background: linear-gradient(110deg, #e9e8dc, #f0eee4);
+      text-align: center;
+    }
+
+    .summary h2 {
+      margin-bottom: 12px;
+      font-size: 1.45rem;
+    }
+
+    .summary p { margin: 0; color: #59665d; }
+
+    footer {
+      padding: 24px;
+      border-top: 1px solid var(--line);
+      color: #7b8178;
+      text-align: center;
+      font-size: .78rem;
+      letter-spacing: .08em;
+    }
+
+    @media (max-width: 760px) {
+      .hero { min-height: 300px; padding: 48px 24px; }
+      main { width: min(100% - 32px, 620px); padding-top: 42px; }
+      .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .aroma-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .factor-list { grid-template-columns: 1fr; }
+      .factor:nth-last-child(2) { border-bottom: 1px solid #e9e8df; }
+      .factor:last-child { border-bottom: 0; }
+    }
+
+    @media (max-width: 520px) {
+      .hero { min-height: 270px; }
+      .section { margin-bottom: 44px; }
+      .section-heading { gap: 12px; }
+      .card-grid, .compare-grid, .type-grid { grid-template-columns: 1fr; }
+      .card { padding: 19px; }
+      .compare-card { padding: 21px; }
+      .type-card { grid-template-columns: 62px 1fr; padding: 18px; }
+      .type-mark { width: 62px; height: 62px; font-size: 1.1rem; }
+      .factor-list { padding: 5px 18px; }
+      .factor { grid-template-columns: 105px 1fr; }
+      .summary { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">SAKE・BASIC GUIDE</p>
+    <h1>日本酒の味わい</h1>
+    <p class="lead">日本酒の甘辛や濃淡、香りの特徴を理解しましょう。</p>
+  </header>
+
+  <main>
+    <section class="section" aria-labelledby="section-01">
+      <div class="section-heading">
+        <span class="number">01</span>
+        <h2 id="section-01">味わいの構成要素</h2>
+      </div>
+      <p class="intro">日本酒の味わいは、複数の要素が組み合わさって生まれます。甘味や酸味だけでなく、旨味や後味にも注目してみましょう。</p>
+      <div class="card-grid">
+        <article class="card">
+          <span class="tag">SWEETNESS</span>
+          <h3>甘味</h3>
+          <p>糖分などによって感じる甘さ。まろやかさや、ふくらみのある印象につながります。</p>
+        </article>
+        <article class="card">
+          <span class="tag">ACIDITY</span>
+          <h3>酸味</h3>
+          <p>有機酸などによる爽やかさや引き締まり。味わいにメリハリを与えます。</p>
+        </article>
+        <article class="card">
+          <span class="tag">UMAMI</span>
+          <h3>旨味</h3>
+          <p>アミノ酸などに由来するコクや深み。米の豊かな味わいを感じさせます。</p>
+        </article>
+        <article class="card">
+          <span class="tag">BITTERNESS</span>
+          <h3>苦味</h3>
+          <p>味わいに複雑さや奥行きを加える要素。感じ方は酒質や飲み方によって異なります。</p>
+        </article>
+        <article class="card">
+          <span class="tag">ASTRINGENCY</span>
+          <h3>渋味</h3>
+          <p>口の中が引き締まるような感覚。ほかの味わいと重なり、全体の印象を形づくります。</p>
+        </article>
+        <article class="card">
+          <span class="tag">ALCOHOL</span>
+          <h3>アルコール感</h3>
+          <p>口当たりの強さや温かみ、飲み込んだ後の余韻などに影響します。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="section-02">
+      <div class="section-heading">
+        <span class="number">02</span>
+        <h2 id="section-02">甘口と辛口</h2>
+      </div>
+      <p class="intro">甘口・辛口は、日本酒の味わいを表す代表的な表現です。一般に、甘味の感じやすさや後味の印象によって表現されます。</p>
+      <div class="compare-grid">
+        <article class="compare-card">
+          <span class="tag">SWEET</span>
+          <h3>甘口</h3>
+          <p class="sub">柔らかく、まろやかな印象</p>
+          <p>甘味を感じやすく、口当たりがふくよかに感じられるタイプ。やさしい余韻を楽しめます。</p>
+          <div class="scale"><span>甘味控えめ</span><div class="scale-line right"></div><span>甘味を感じる</span></div>
+        </article>
+        <article class="compare-card">
+          <span class="tag">DRY</span>
+          <h3>辛口</h3>
+          <p class="sub">すっきりと、キレのある印象</p>
+          <p>甘味が控えめに感じられ、後味がすっきりしたタイプ。食事と合わせやすいものも多くあります。</p>
+          <div class="scale"><span>甘味を感じる</span><div class="scale-line"></div><span>甘味控えめ</span></div>
+        </article>
+      </div>
+      <p class="note">「辛口」は唐辛子のような刺激的な辛さを意味するわけではありません。また、甘口・辛口の感じ方は酸度や旨味などとのバランスでも変わります。</p>
+    </section>
+
+    <section class="section" aria-labelledby="section-03">
+      <div class="section-heading">
+        <span class="number">03</span>
+        <h2 id="section-03">濃醇と淡麗</h2>
+      </div>
+      <p class="intro">濃醇・淡麗は、味わいの濃さや口当たり、余韻の印象を表す言葉です。</p>
+      <div class="compare-grid">
+        <article class="compare-card">
+          <span class="tag">FULL-BODIED</span>
+          <h3>濃醇（のうじゅん）</h3>
+          <p>旨味やコクが豊かで、味わいに厚みを感じるタイプ。余韻が長く感じられることもあります。</p>
+          <div class="taste-axis">
+            <div class="axis-labels"><span>軽やか</span><span>豊かなコク</span></div>
+            <div class="axis-track"></div>
+            <div class="axis-note"><span>淡麗寄り</span><span>濃醇寄り</span></div>
+          </div>
+        </article>
+        <article class="compare-card">
+          <span class="tag">LIGHT-BODIED</span>
+          <h3>淡麗（たんれい）</h3>
+          <p>軽やかですっきりとした口当たり。後味が爽やかで、飲みやすい印象を与えます。</p>
+          <div class="taste-axis">
+            <div class="axis-labels"><span>軽やか</span><span>豊かなコク</span></div>
+            <div class="axis-track"></div>
+            <div class="axis-note"><span>淡麗寄り</span><span>濃醇寄り</span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="section-04">
+      <div class="section-heading">
+        <span class="number">04</span>
+        <h2 id="section-04">日本酒の味わいの4タイプ</h2>
+      </div>
+      <p class="intro">香りの強さと味わいの濃淡を手がかりに、日本酒は代表的な4タイプに整理できます。</p>
+      <div class="type-grid">
+        <article class="type-card">
+          <div class="type-mark">薫酒</div>
+          <div><h3>薫酒（くんしゅ）</h3><p>果実や花を思わせる華やかな香り。軽快でなめらかな味わいが特徴です。</p></div>
+        </article>
+        <article class="type-card">
+          <div class="type-mark">爽酒</div>
+          <div><h3>爽酒（そうしゅ）</h3><p>香りが穏やかで、すっきり爽やか。軽快で飲み口のよいタイプです。</p></div>
+        </article>
+        <article class="type-card">
+          <div class="type-mark">醇酒</div>
+          <div><h3>醇酒（じゅんしゅ）</h3><p>米由来の旨味やコクが豊か。ふくらみのあるしっかりした味わいです。</p></div>
+        </article>
+        <article class="type-card">
+          <div class="type-mark">熟酒</div>
+          <div><h3>熟酒（じゅくしゅ）</h3><p>熟成による複雑な香りと濃厚な味わい。ナッツやドライフルーツを思わせることもあります。</p></div>
+        </article>
+      </div>
+      <p class="note">4タイプは香りと味わいの特徴を組み合わせた目安です。すべての日本酒が明確に一つのタイプに分かれるわけではありません。</p>
+    </section>
+
+    <section class="section" aria-labelledby="section-05">
+      <div class="section-heading">
+        <span class="number">05</span>
+        <h2 id="section-05">日本酒の香り</h2>
+      </div>
+      <p class="intro">香りは日本酒の印象を大きく左右します。果物や花、米、熟成による香りなど、さまざまな表現が使われます。</p>
+      <div class="aroma-grid">
+        <article class="aroma-card">
+          <div class="aroma-symbol">果</div>
+          <h3>フルーティー</h3>
+          <p>リンゴ、洋ナシ、バナナ、メロンなどを連想させる香り。</p>
+        </article>
+        <article class="aroma-card">
+          <div class="aroma-symbol">花</div>
+          <h3>華やか</h3>
+          <p>花や果実を思わせる、豊かで広がりのある香り。</p>
+        </article>
+        <article class="aroma-card">
+          <div class="aroma-symbol">米</div>
+          <h3>米・穀物系</h3>
+          <p>蒸した米や穀物を思わせる、落ち着いた香り。</p>
+        </article>
+        <article class="aroma-card">
+          <div class="aroma-symbol">熟</div>
+          <h3>熟成香</h3>
+          <p>ナッツ、カラメル、ドライフルーツなどを連想させる複雑な香り。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="section-06">
+      <div class="section-heading">
+        <span class="number">06</span>
+        <h2 id="section-06">味わいを左右する要素</h2>
+      </div>
+      <p class="intro">日本酒の味わいは、原料や製造方法、成分のバランスなど、さまざまな要素によって変化します。</p>
+      <div class="factor-list">
+        <div class="factor"><strong>日本酒度</strong><span>日本酒の比重を示す指標。一般にプラスほど辛口寄り、マイナスほど甘口寄りの目安になります。</span></div>
+        <div class="factor"><strong>酸度</strong><span>酸の量を示す目安。味わいの引き締まりや、甘味とのバランスに関係します。</span></div>
+        <div class="factor"><strong>アミノ酸度</strong><span>アミノ酸量の目安。旨味やコクなど、味わいの厚みに関係します。</span></div>
+        <div class="factor"><strong>精米歩合</strong><span>玄米をどれだけ削ったかを示す割合。原料由来の香味や酒質に影響します。</span></div>
+        <div class="factor"><strong>酵母</strong><span>アルコール発酵を担い、香りや味わいの形成に影響します。</span></div>
+        <div class="factor"><strong>熟成期間</strong><span>貯蔵中の変化を通じて、香り・色・味わいに変化をもたらします。</span></div>
+      </div>
+      <p class="note">日本酒度だけで甘口・辛口が決まるわけではありません。酸度やアミノ酸度など、複数の要素のバランスによって人が感じる味わいは変わります。</p>
+    </section>
+
+    <section class="summary">
+      <h2>日本酒の味わいを理解するために</h2>
+      <p>甘味・酸味・旨味などの基本要素に加え、甘辛、濃淡、香り、成分の特徴を組み合わせて見ることで、日本酒それぞれの個性をより深く楽しめます。</p>
+    </section>
+  </main>
+
+  <footer>SAKE・BASIC GUIDE　｜　日本酒の味わい</footer>
+</body>
+</html>

@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="火入れ、搾り方、加水・仕込み・熟成方法による日本酒の違いを図解で解説します。">
+  <title>日本酒の製法の違い</title>
+  <style>
+    :root {
+      --green: #29483d;
+      --green-deep: #203b32;
+      --green-soft: #e8eee8;
+      --paper: #f5f5ed;
+      --white: #fffefa;
+      --ink: #343d36;
+      --muted: #73796f;
+      --line: #dedfd5;
+      --gold: #927454;
+      --gold-soft: #eee7dc;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      line-height: 1.9;
+      letter-spacing: .035em;
+    }
+
+    .hero {
+      min-height: 330px;
+      padding: 58px max(4%, calc((100% - 1120px) / 2)) 64px;
+      color: #f5f1e8;
+      background: linear-gradient(112deg, #29483d 0%, #345849 66%, #64745a 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 24px;
+      color: #d9cfad;
+      font-family: Georgia, serif;
+      font-size: .82rem;
+      letter-spacing: .22em;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      font-size: clamp(2.2rem, 5.5vw, 4rem);
+      font-weight: 500;
+      letter-spacing: .09em;
+      line-height: 1.35;
+    }
+
+    .hero p {
+      max-width: 760px;
+      margin: 28px 0 0;
+      color: #e6e8df;
+      font-size: clamp(.95rem, 2vw, 1.12rem);
+      font-weight: 500;
+    }
+
+    main {
+      width: min(100% - 48px, 1120px);
+      margin: 0 auto;
+      padding: 62px 0 84px;
+    }
+
+    .intro {
+      margin: 0 0 44px;
+      color: #596158;
+      font-size: 1rem;
+    }
+
+    .topic {
+      margin: 0 0 58px;
+    }
+
+    .topic-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin: 0 0 28px;
+      padding: 0 0 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topic-number {
+      flex: 0 0 auto;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+
+    h2 {
+      margin: 0;
+      color: #293e35;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      font-weight: 600;
+      letter-spacing: .07em;
+      line-height: 1.5;
+    }
+
+    h3 {
+      margin: 34px 0 12px;
+      color: #35483d;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    p { margin: 0 0 16px; }
+
+    .lead { color: #505b52; }
+
+    .note {
+      margin: 18px 0 0;
+      padding: 14px 18px;
+      border-left: 3px solid #a18a68;
+      background: #eeeee5;
+      color: #62685f;
+      font-size: .9rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .card {
+      min-width: 0;
+      padding: 22px 23px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--white);
+      box-shadow: 0 3px 12px rgba(43, 57, 47, .035);
+    }
+
+    .card h4 {
+      margin: 0 0 8px;
+      color: #34483d;
+      font-size: 1.05rem;
+    }
+
+    .card p {
+      margin: 0;
+      color: #646b62;
+      font-size: .92rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0 26px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--white);
+    }
+
+    table {
+      width: 100%;
+      min-width: 600px;
+      border-collapse: collapse;
+      font-size: .92rem;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e8e8df;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #e9eee7;
+      color: #35483d;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: 0; }
+
+    .diagram {
+      margin: 22px 0 28px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--white);
+    }
+
+    .diagram-title {
+      margin: 0 0 18px;
+      color: #35483d;
+      font-size: .98rem;
+      font-weight: 700;
+    }
+
+    .flow {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .flow-step {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 13px 10px;
+      border: 1px solid #d9dfd6;
+      border-radius: 10px;
+      background: #f1f4ee;
+      text-align: center;
+    }
+
+    .flow-step strong {
+      display: block;
+      color: #35483d;
+      font-size: .91rem;
+    }
+
+    .flow-step small {
+      display: block;
+      margin-top: 5px;
+      color: #73796f;
+      font-size: .75rem;
+      line-height: 1.55;
+    }
+
+    .arrow {
+      align-self: center;
+      color: #9a896e;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .heat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .heat-card {
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #f8f8f2;
+    }
+
+    .heat-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #35483d;
+    }
+
+    .heat-card p {
+      margin: 0;
+      color: #656c62;
+      font-size: .87rem;
+    }
+
+    .heat-count {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 2px 10px;
+      border-radius: 20px;
+      background: var(--gold-soft);
+      color: #775f43;
+      font-size: .78rem;
+      font-weight: 700;
+    }
+
+    .pressing {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .press-stage {
+      position: relative;
+      padding: 19px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f8f8f2;
+      text-align: center;
+    }
+
+    .press-stage .stage-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--gold);
+      font-family: Georgia, serif;
+      font-size: .78rem;
+      letter-spacing: .12em;
+    }
+
+    .press-stage strong {
+      display: block;
+      color: #35483d;
+      font-size: 1.08rem;
+    }
+
+    .press-stage p {
+      margin: 8px 0 0;
+      color: #6c7269;
+      font-size: .82rem;
+    }
+
+    .press-stage:first-child { border-top: 4px solid #a8b9a8; }
+    .press-stage:nth-child(2) { border-top: 4px solid #8c9e88; }
+    .press-stage:nth-child(3) { border-top: 4px solid #b49a78; }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+
+    .method-card {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--white);
+    }
+
+    .method-card .tag {
+      display: inline-block;
+      margin-bottom: 8px;
+      color: var(--gold);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+
+    .method-card h4 {
+      margin: 0 0 8px;
+      color: #35483d;
+      font-size: 1.08rem;
+    }
+
+    .method-card p {
+      margin: 0;
+      color: #646b62;
+      font-size: .9rem;
+    }
+
+    .footer {
+      padding: 26px 20px;
+      background: #29483d;
+      color: #dfe4da;
+      text-align: center;
+      font-size: .8rem;
+      letter-spacing: .08em;
+    }
+
+    @media (max-width: 680px) {
+      .hero {
+        min-height: 285px;
+        padding: 44px 25px 48px;
+      }
+
+      main {
+        width: min(100% - 32px, 1120px);
+        padding-top: 42px;
+      }
+
+      .topic-heading { gap: 12px; }
+      .cards, .heat-grid, .method-grid { grid-template-columns: 1fr; }
+      .diagram { padding: 17px 13px; }
+      .flow { flex-direction: column; gap: 6px; }
+      .arrow { transform: rotate(90deg); line-height: 1; }
+      .pressing { grid-template-columns: 1fr; }
+      .press-stage { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">SAKE · BREWING GUIDE</p>
+    <h1>日本酒の製法の違い</h1>
+    <p>日本酒の造り方や製法による違いを理解しましょう。</p>
+  </header>
+
+  <main>
+    <p class="intro">
+      日本酒は、製造工程の違いによって香りや味わい、保存性などに特徴が生まれます。
+      ここでは、火入れ・搾り方・加水や仕込み、熟成方法の3つに分けて紹介します。
+    </p>
+
+    <section class="topic" aria-labelledby="topic-01">
+      <div class="topic-heading">
+        <span class="topic-number">01</span>
+        <h2 id="topic-01">火入れによる違い</h2>
+      </div>
+      <p class="lead">
+        火入れとは、日本酒を加熱処理する工程です。一般的には約60〜65℃程度で加熱し、
+        火落ち菌などの微生物の働きや酵素の作用を抑えて、品質を安定させます。
+      </p>
+
+      <h3>火入れのタイミング</h3>
+      <p>
+        通常は貯蔵前と瓶詰め・出荷前の2回行います。火入れを行う回数やタイミングによって、
+        生酒・生貯蔵酒・生詰酒などに分けられます。
+      </p>
+
+      <div class="diagram">
+        <p class="diagram-title">火入れの基本的な流れ</p>
+        <div class="flow">
+          <div class="flow-step"><strong>上槽</strong><small>もろみを搾る</small></div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><strong>1回目の火入れ</strong><small>貯蔵前</small></div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><strong>貯蔵・熟成</strong><small>タンクなどで保管</small></div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><strong>2回目の火入れ</strong><small>瓶詰め・出荷前</small></div>
+        </div>
+      </div>
+
+      <h3>火入れの回数による分類</h3>
+      <div class="heat-grid">
+        <div class="heat-card">
+          <strong>生酒</strong>
+          <p>貯蔵前・出荷前ともに火入れを行わない。フレッシュで若々しい香味が特徴です。</p>
+          <span class="heat-count">火入れ 0回</span>
+        </div>
+        <div class="heat-card">
+          <strong>生貯蔵酒</strong>
+          <p>生のまま貯蔵し、出荷前に火入れを行う。生酒らしい風味を残しつつ品質を整えます。</p>
+          <span class="heat-count">火入れ 1回・出荷前</span>
+        </div>
+        <div class="heat-card">
+          <strong>生詰酒</strong>
+          <p>貯蔵前に火入れを行い、出荷前には火入れを行わない。秋に出回る「ひやおろし」も代表例です。</p>
+          <span class="heat-count">火入れ 1回・貯蔵前</span>
+        </div>
+        <div class="heat-card">
+          <strong>通常の火入れ酒</strong>
+          <p>貯蔵前と出荷前の2回火入れを行う。品質が安定しやすく、一般的な製法です。</p>
+          <span class="heat-count">火入れ 2回</span>
+        </div>
+      </div>
+      <p class="note">※火入れの温度や方法は酒蔵によって異なります。生酒は加熱処理をしていないため、基本的に冷蔵保存が必要です。</p>
+    </section>
+
+    <section class="topic" aria-labelledby="topic-02">
+      <div class="topic-heading">
+        <span class="topic-number">02</span>
+        <h2 id="topic-02">搾り方・ろ過による違い</h2>
+      </div>
+      <p class="lead">
+        発酵が終わった「もろみ」から液体の日本酒と固形分の酒粕を分離する工程を
+        「上槽（じょうそう）」といいます。搾り方や、搾るタイミングによって酒質が変わります。
+      </p>
+
+      <h3>にごり酒と通常の日本酒</h3>
+      <div class="cards">
+        <article class="card">
+          <h4>通常の日本酒</h4>
+          <p>もろみを搾った後、必要に応じてろ過を行い、米や酵母などの固形分を取り除いて透明感のある酒に仕上げます。</p>
+        </article>
+        <article class="card">
+          <h4>にごり酒</h4>
+          <p>目の粗い布などでこし、米や麹などの細かな固形分を残します。白く濁り、米由来の風味や口当たりを感じやすい酒です。</p>
+        </article>
+      </div>
+
+      <div class="diagram">
+        <p class="diagram-title">もろみから日本酒を取り出すイメージ</p>
+        <div class="flow">
+          <div class="flow-step"><strong>もろみ</strong><small>液体と固形分が混ざった状態</small></div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><strong>搾る・こす</strong><small>布や機械などを使用</small></div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><strong>日本酒と酒粕</strong><small>液体と固形分に分離</small></div>
+        </div>
+        <p class="note">にごり酒は、搾った後に目の粗い布などでこして、細かな固形分を残す方法が代表的です。</p>
+      </div>
+
+      <h3>搾るタイミングによる違い</h3>
+      <p>
+        上槽の過程で、どのタイミングで取り出した酒かによって「あらばしり」「中取り」「責め」と呼び分けます。
+      </p>
+      <div class="pressing">
+        <div class="press-stage">
+          <span class="stage-label">BEGINNING</span>
+          <strong>あらばしり</strong>
+          <p>搾り始めに、強い圧力をかけず自然に流れ出る部分。フレッシュで軽快な傾向があります。</p>
+        </div>
+        <div class="press-stage">
+          <span class="stage-label">MIDDLE</span>
+          <strong>中取り</strong>
+          <p>搾りの中盤に得られる部分。香味のバランスが良いとされ、鑑評会用などにも使われます。</p>
+        </div>
+        <div class="press-stage">
+          <span class="stage-label">ENDING</span>
+          <strong>責め</strong>
+          <p>最後に圧力をかけて搾り出す部分。成分が濃く、個性の強い味わいになる傾向があります。</p>
+        </div>
+      </div>
+      <p class="note">※あらばしり・中取り・責めの境界や味わいは、搾り方や酒蔵によって異なります。</p>
+    </section>
+
+    <section class="topic" aria-labelledby="topic-03">
+      <div class="topic-heading">
+        <span class="topic-number">03</span>
+        <h2 id="topic-03">加水・仕込み・熟成方法による違い</h2>
+      </div>
+      <p class="lead">
+        搾った後に水を加えるか、仕込みに日本酒を使うか、どのような容器で貯蔵するか、
+        どれくらい熟成させるかによっても、日本酒の味わいや香りは変化します。
+      </p>
+
+      <div class="method-grid">
+        <article class="method-card">
+          <span class="tag">加水方法</span>
+          <h4>原酒</h4>
+          <p>搾った後に、アルコール度数を調整するための加水を行わない日本酒です。一般にアルコール度数が高めで、濃厚で力強い味わいになりやすい特徴があります。</p>
+        </article>
+        <article class="method-card">
+          <span class="tag">仕込み方法</span>
+          <h4>貴醸酒</h4>
+          <p>仕込み水の一部を日本酒に置き換えて仕込む製法です。糖分が残りやすく、甘く濃厚で、とろりとした口当たりになる傾向があります。</p>
+        </article>
+        <article class="method-card">
+          <span class="tag">貯蔵方法</span>
+          <h4>樽酒</h4>
+          <p>木製の樽、特に杉樽に入れて貯蔵した日本酒です。木の香りが酒に移り、杉由来の爽やかな香りを楽しめます。</p>
+        </article>
+        <article class="method-card">
+          <span class="tag">熟成方法</span>
+          <h4>古酒</h4>
+          <p>酒蔵ごとの方法で長期間熟成させた日本酒です。熟成によって色や香り、味わいが変化し、深いコクや熟成香が生まれることがあります。</p>
+        </article>
+      </div>
+
+      <h3>製法の違いを図で整理</h3>
+      <div class="diagram">
+        <p class="diagram-title">仕上げ・貯蔵工程で分かれる特徴</p>
+        <div class="flow">
+          <div class="flow-step"><strong>搾った日本酒</strong><small>上槽後の酒</small></div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><strong>仕上げ・貯蔵</strong><small>加水・仕込み・容器・期間</small></div>
+          <span class="arrow">→</span>
+          <div class="flow-step"><strong>多様な酒質</strong><small>原酒・貴醸酒・樽酒・古酒</small></div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>種類</th>
+              <th>製法の特徴</th>
+              <th>味わい・香りの傾向</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>原酒</td>
+              <td>搾った後にアルコール度数調整の加水をしない</td>
+              <td>濃厚で力強い</td>
+            </tr>
+            <tr>
+              <td>貴醸酒</td>
+              <td>仕込み水の一部に日本酒を使用する</td>
+              <td>甘く濃厚</td>
+            </tr>
+            <tr>
+              <td>樽酒</td>
+              <td>木製の樽で貯蔵する</td>
+              <td>木の香りが付く</td>
+            </tr>
+            <tr>
+              <td>古酒</td>
+              <td>長期間熟成させる</td>
+              <td>熟成香や深いコク</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">SAKE · BREWING GUIDE</footer>
+</body>
+</html>
