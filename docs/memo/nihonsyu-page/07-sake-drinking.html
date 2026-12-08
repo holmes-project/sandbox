@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本酒の飲み方</title>
+  <style>
+    :root {
+      --green: #294b3d;
+      --green-deep: #203d32;
+      --paper: #f5f4ec;
+      --ink: #303b35;
+      --muted: #66716a;
+      --line: #deded4;
+      --card: #fffefa;
+      --accent: #927657;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 22px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+      line-height: 1.9;
+      letter-spacing: .035em;
+    }
+    .hero {
+      min-height: 310px;
+      padding: 58px max(4vw, 24px) 54px;
+      color: #f7f5ed;
+      background: linear-gradient(115deg, var(--green-deep), #365847 68%, #65715a);
+    }
+    .hero-inner { width: min(1100px, 100%); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 22px;
+      color: #d8cfb3;
+      font: 500 12px/1.5 Arial, sans-serif;
+      letter-spacing: .24em;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.25rem, 6vw, 4.1rem);
+      font-weight: 500;
+      letter-spacing: .12em;
+      line-height: 1.35;
+    }
+    .subtitle {
+      margin: 25px 0 0;
+      color: #e5e8df;
+      font-size: clamp(.95rem, 2vw, 1.1rem);
+    }
+    main { width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding: 48px 0 80px; }
+    .contents {
+      padding: 26px 30px 28px;
+      margin-bottom: 58px;
+      background: rgba(255,255,255,.56);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+    .contents-heading {
+      margin: 0 0 14px;
+      color: var(--green);
+      font: 600 12px/1.5 Arial, sans-serif;
+      letter-spacing: .2em;
+    }
+    .contents ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 28px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: contents;
+    }
+    .contents li { counter-increment: contents; }
+    .contents a {
+      display: block;
+      padding: 7px 0;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid #e6e4da;
+      font-size: .94rem;
+      transition: color .2s ease;
+    }
+    .contents a::before {
+      content: counter(contents, decimal-leading-zero);
+      display: inline-block;
+      margin-right: 13px;
+      color: var(--accent);
+      font: 600 11px Arial, sans-serif;
+      letter-spacing: .08em;
+    }
+    .contents a:hover { color: #71836f; }
+    section { margin: 0 0 62px; scroll-margin-top: 20px; }
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin: 0 0 28px;
+      padding: 0 0 18px;
+      border-bottom: 1px solid var(--line);
+      color: #263d32;
+      font-size: clamp(1.45rem, 3.2vw, 2rem);
+      font-weight: 500;
+      letter-spacing: .07em;
+    }
+    .section-title .number {
+      color: var(--accent);
+      font: 600 15px Arial, sans-serif;
+      letter-spacing: .12em;
+    }
+    p { margin: 0 0 16px; }
+    .lead { color: #59645d; font-size: 1.02rem; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .card {
+      padding: 22px 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+    .card h3 { margin: 0 0 8px; color: var(--green); font-size: 1.13rem; font-weight: 600; }
+    .card p { margin: 0; color: var(--muted); font-size: .93rem; }
+    .note {
+      margin-top: 18px;
+      padding: 15px 19px;
+      background: #eeeee4;
+      border-left: 3px solid #9a896b;
+      color: #5b655e;
+      font-size: .9rem;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 22px 0 16px;
+    }
+    .tab {
+      appearance: none;
+      border: 1px solid #c9cbbf;
+      border-radius: 999px;
+      padding: 9px 17px;
+      background: transparent;
+      color: #46564c;
+      font: inherit;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .tab[aria-selected="true"] {
+      color: #fff;
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .tab:focus-visible, a:focus-visible { outline: 3px solid #b39b70; outline-offset: 3px; }
+    .tab-panel {
+      min-height: 120px;
+      padding: 23px 25px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+    .tab-panel h3 { margin: 0 0 8px; color: var(--green); font-size: 1.18rem; }
+    .tab-panel p { margin: 0; color: var(--muted); }
+    .temperature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .temperature-list div {
+      padding: 12px 15px;
+      background: #fffefa;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+    .temperature-list strong { display: block; color: var(--green); font-size: .98rem; }
+    .temperature-list span { color: var(--muted); font-size: .88rem; }
+    .steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li {
+      position: relative;
+      min-height: 44px;
+      margin: 0 0 12px;
+      padding: 5px 0 5px 48px;
+      counter-increment: step;
+    }
+    .steps li::before {
+      content: counter(step, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      top: 2px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e8e8dc;
+      color: var(--green);
+      font: 600 11px Arial, sans-serif;
+    }
+    .pairing-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: var(--card); }
+    .pairing-table th, .pairing-table td { padding: 13px 16px; border-bottom: 1px solid var(--line); text-align: left; }
+    .pairing-table th { color: var(--green); font-weight: 600; background: #eeeee5; }
+    .pairing-table td { color: var(--muted); }
+    .summary {
+      padding: 25px 28px;
+      background: #e9ebe1;
+      border-radius: 13px;
+    }
+    .summary h3 { margin: 0 0 12px; color: var(--green); font-size: 1.2rem; }
+    .summary ul { margin: 0; padding-left: 1.3em; }
+    footer {
+      padding: 27px 20px;
+      background: var(--green-deep);
+      color: #e8e8dc;
+      text-align: center;
+      font-size: .82rem;
+      letter-spacing: .08em;
+    }
+    @media (max-width: 650px) {
+      .hero { min-height: 260px; padding-top: 43px; }
+      main { width: min(100% - 30px, 1080px); padding-top: 30px; }
+      .contents { padding: 21px 19px; margin-bottom: 44px; }
+      .contents ol, .cards, .temperature-list { grid-template-columns: 1fr; }
+      .section-title { gap: 12px; }
+      .card { padding: 19px; }
+      .pairing-table th, .pairing-table td { padding: 10px 9px; font-size: .88rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">SAKE · BASIC GUIDE</p>
+      <h1>日本酒の飲み方</h1>
+      <p class="subtitle">日本酒の温度や酒器、料理との組み合わせを知り、楽しみ方を広げましょう。</p>
+    </div>
+  </header>
+
+  <main>
+    <nav class="contents" aria-label="ページ内目次">
+      <p class="contents-heading">CONTENTS｜目次</p>
+      <ol>
+        <li><a href="#basic">日本酒の飲み方の基本</a></li>
+        <li><a href="#temperature">温度による味わいの違い</a></li>
+        <li><a href="#warming">日本酒の温め方</a></li>
+        <li><a href="#vessels">日本酒に使われる酒器</a></li>
+        <li><a href="#manner">注ぎ方・飲み方</a></li>
+        <li><a href="#pairing">日本酒と料理の組み合わせ</a></li>
+        <li><a href="#tips">日本酒を楽しむポイント</a></li>
+      </ol>
+    </nav>
+
+    <section id="basic">
+      <h2 class="section-title"><span class="number">01</span>日本酒の飲み方の基本</h2>
+      <p class="lead">日本酒は、飲む温度によって香りや味わいの感じ方が変わります。代表的な飲み方は「冷酒」「冷や」「燗酒」の3つです。</p>
+      <div class="cards">
+        <article class="card">
+          <h3>冷酒（れいしゅ）</h3>
+          <p>冷蔵庫などで冷やして飲む方法です。すっきりとした口当たりになり、爽やかさを楽しめます。</p>
+        </article>
+        <article class="card">
+          <h3>冷や（ひや）</h3>
+          <p>常温で飲む方法です。冷たすぎず温かすぎないため、香りと味わいのバランスを感じやすくなります。</p>
+        </article>
+        <article class="card">
+          <h3>燗酒（かんざけ）</h3>
+          <p>温めて飲む方法です。お酒によっては、米の旨味や甘味、ふくらみが感じやすくなります。</p>
+        </article>
+        <article class="card">
+          <h3>飲み比べてみる</h3>
+          <p>同じ銘柄を異なる温度で試すと、温度による香りや味わいの変化を楽しめます。</p>
+        </article>
+      </div>
+      <p class="note">「冷や」は冷蔵庫で冷やしたお酒ではなく、基本的に常温の日本酒を指します。</p>
+    </section>
+
+    <section id="temperature">
+      <h2 class="section-title"><span class="number">02</span>温度による味わいの違い</h2>
+      <p class="lead">日本酒には、温度ごとに伝統的な呼び名があります。タブを選ぶと、それぞれの温度帯と特徴を確認できます。</p>
+      <div class="tabs" role="tablist" aria-label="日本酒の温度帯">
+        <button class="tab" id="temp-cold" role="tab" aria-selected="true" aria-controls="temp-panel">冷酒</button>
+        <button class="tab" id="temp-room" role="tab" aria-selected="false" aria-controls="temp-panel" tabindex="-1">常温</button>
+        <button class="tab" id="temp-warm" role="tab" aria-selected="false" aria-controls="temp-panel" tabindex="-1">燗酒</button>
+      </div>
+      <div class="tab-panel" id="temp-panel" role="tabpanel" aria-labelledby="temp-cold" tabindex="0">
+        <h3>冷酒：5〜15℃程度</h3>
+        <p>冷やすことで、すっきりとした印象になります。香りが穏やかに感じられる場合もあります。</p>
+      </div>
+      <div class="temperature-list" aria-label="温度の呼び方">
+        <div><strong>雪冷え</strong><span>約5℃</span></div>
+        <div><strong>花冷え</strong><span>約10℃</span></div>
+        <div><strong>涼冷え</strong><span>約15℃</span></div>
+        <div><strong>冷や</strong><span>約20〜25℃</span></div>
+        <div><strong>日向燗</strong><span>約30℃</span></div>
+        <div><strong>人肌燗</strong><span>約35℃</span></div>
+        <div><strong>ぬる燗</strong><span>約40℃</span></div>
+        <div><strong>上燗</strong><span>約45℃</span></div>
+        <div><strong>熱燗</strong><span>約50℃</span></div>
+        <div><strong>飛び切り燗</strong><span>約55℃以上</span></div>
+      </div>
+      <p class="note">温度は一般的な目安です。感じ方や適した温度は銘柄によって異なります。</p>
+    </section>
+
+    <section id="warming">
+      <h2 class="section-title"><span class="number">03</span>日本酒の温め方</h2>
+      <p class="lead">燗酒を作る代表的な方法は湯煎です。ゆっくり温めることで、温度を調整しやすくなります。</p>
+      <div class="card">
+        <h3>湯煎で温める手順</h3>
+        <ol class="steps">
+          <li>徳利に日本酒を入れます。</li>
+          <li>鍋にお湯を用意します。</li>
+          <li>徳利をお湯に浸して温めます。</li>
+          <li>好みの温度になったら取り出します。</li>
+          <li>温度を確認して、ゆっくり楽しみます。</li>
+        </ol>
+      </div>
+      <p class="note">電子レンジでも温められますが、温度にムラができやすいため、短い時間で少しずつ加熱し、途中で確認しましょう。電子レンジ対応の容器を使用してください。</p>
+    </section>
+
+    <section id="vessels">
+      <h2 class="section-title"><span class="number">04</span>日本酒に使われる酒器</h2>
+      <p class="lead">酒器によって、香りの広がり方や口当たりの感じ方が変わります。タブから酒器を選んで特徴を確認しましょう。</p>
+      <div class="tabs" role="tablist" aria-label="日本酒の酒器">
+        <button class="tab" id="vessel-ochoko" role="tab" aria-selected="true" aria-controls="vessel-panel">お猪口</button>
+        <button class="tab" id="vessel-guinomi" role="tab" aria-selected="false" aria-controls="vessel-panel" tabindex="-1">ぐい呑み</button>
+        <button class="tab" id="vessel-masu" role="tab" aria-selected="false" aria-controls="vessel-panel" tabindex="-1">枡</button>
+        <button class="tab" id="vessel-glass" role="tab" aria-selected="false" aria-controls="vessel-panel" tabindex="-1">グラス</button>
+        <button class="tab" id="vessel-wine" role="tab" aria-selected="false" aria-controls="vessel-panel" tabindex="-1">ワイングラス</button>
+      </div>
+      <div class="tab-panel" id="vessel-panel" role="tabpanel" aria-labelledby="vessel-ochoko" tabindex="0">
+        <h3>お猪口（おちょこ）</h3>
+        <p>小ぶりな器で、少量ずつ日本酒を楽しめます。食事や会話をしながら飲む場面にもよく使われます。</p>
+      </div>
+      <p class="note">酒器は見た目や素材もさまざまです。好みや日本酒の種類に合わせて選んでみましょう。</p>
+    </section>
+
+    <section id="manner">
+      <h2 class="section-title"><span class="number">05</span>注ぎ方・飲み方</h2>
+      <p class="lead">相手と一緒に飲む場面では、相手のペースを大切にしながら、気持ちよく楽しみましょう。</p>
+      <div class="cards">
+        <article class="card">
+          <h3>注ぐとき</h3>
+          <p>徳利を使い、相手の器にゆっくり注ぎます。器の様子を見ながら、必要に応じて注ぎましょう。</p>
+        </article>
+        <article class="card">
+          <h3>注いでもらうとき</h3>
+          <p>相手が注いでくれる場合は、器を手に持って受けると丁寧です。</p>
+        </article>
+        <article class="card">
+          <h3>自分のペースで</h3>
+          <p>無理に飲み進めず、会話や料理とともにゆっくり味わいましょう。</p>
+        </article>
+        <article class="card">
+          <h3>水も一緒に</h3>
+          <p>日本酒と水を交互に飲むことで、飲み過ぎを防ぎやすくなります。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="pairing">
+      <h2 class="section-title"><span class="number">06</span>日本酒と料理の組み合わせ</h2>
+      <p class="lead">料理の味付けや日本酒の個性を考えて組み合わせると、食事の楽しみが広がります。</p>
+      <table class="pairing-table">
+        <thead><tr><th scope="col">料理</th><th scope="col">合わせやすい日本酒</th></tr></thead>
+        <tbody>
+          <tr><td>刺身・寿司</td><td>吟醸酒・純米吟醸酒</td></tr>
+          <tr><td>焼き魚</td><td>純米酒・本醸造酒</td></tr>
+          <tr><td>煮物</td><td>純米酒・熟成酒</td></tr>
+          <tr><td>天ぷら</td><td>淡麗な日本酒</td></tr>
+          <tr><td>チーズ</td><td>熟成酒・純米酒</td></tr>
+          <tr><td>肉料理</td><td>濃醇な純米酒</td></tr>
+        </tbody>
+      </table>
+      <p class="note">上記は組み合わせの一例です。料理の味付けや日本酒の個性によって相性は変わります。</p>
+    </section>
+
+    <section id="tips">
+      <h2 class="section-title"><span class="number">07</span>日本酒を楽しむポイント</h2>
+      <div class="summary">
+        <h3>楽しみ方を広げる5つのポイント</h3>
+        <ul>
+          <li><strong>温度を変える：</strong>同じ銘柄で冷酒と燗酒を飲み比べる。</li>
+          <li><strong>酒器を変える：</strong>グラスと陶器で香りや口当たりを比べる。</li>
+          <li><strong>料理と合わせる：</strong>料理との組み合わせを楽しむ。</li>
+          <li><strong>少量ずつ飲む：</strong>香りや味わいを確認しながら飲む。</li>
+          <li><strong>水も一緒に飲む：</strong>日本酒と交互に水を飲み、飲み過ぎを防ぐ。</li>
+        </ul>
+      </div>
+      <p class="note">日本酒はアルコール度数が比較的高いお酒です。飲み過ぎに注意し、飲酒後の運転は絶対にしないでください。</p>
+    </section>
+  </main>
+
+  <footer>SAKE · BASIC GUIDE</footer>
+
+  <script>
+    // タブの選択状態と表示内容を切り替える
+    const tabGroups = [
+      {
+        tabs: document.querySelectorAll('#temperature [role="tab"]'),
+        panel: document.getElementById('temp-panel'),
+        content: {
+          'temp-cold': ['冷酒：5〜15℃程度', '冷やすことで、すっきりとした印象になります。香りが穏やかに感じられる場合もあります。'],
+          'temp-room': ['冷や：20〜25℃程度', '常温に近い温度です。冷たさや熱さに隠れにくい、香りと味わいのバランスを楽しめます。'],
+          'temp-warm': ['燗酒：30℃以上', '温めることで、米の旨味や甘味、香りの広がり方が変化します。好みの温度を探してみましょう。']
+        }
+      },
+      {
+        tabs: document.querySelectorAll('#vessels [role="tab"]'),
+        panel: document.getElementById('vessel-panel'),
+        content: {
+          'vessel-ochoko': ['お猪口（おちょこ）', '小ぶりな器で、少量ずつ日本酒を楽しめます。食事や会話をしながら飲む場面にもよく使われます。'],
+          'vessel-guinomi': ['ぐい呑み', 'お猪口より大きめの器です。ゆっくりと日本酒を味わいたいときに向いています。'],
+          'vessel-masu': ['枡（ます）', '木の香りも楽しめる伝統的な器です。木の風合いとともに日本酒を味わえます。'],
+          'vessel-glass': ['グラス', '色や透明感を確認しやすく、口当たりの違いも楽しめます。形によって香りの感じ方も変わります。'],
+          'vessel-wine': ['ワイングラス', '香りを感じ取りやすい形状です。香りをじっくり楽しみたい日本酒にも使われます。']
+        }
+      }
+    ];
+
+    tabGroups.forEach((group) => {
+      group.tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(group, tab));
+        tab.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+          event.preventDefault();
+          const direction = event.key === 'ArrowRight' ? 1 : -1;
+          const nextIndex = (index + direction + group.tabs.length) % group.tabs.length;
+          const nextTab = group.tabs[nextIndex];
+          activateTab(group, nextTab);
+          nextTab.focus();
+        });
+      });
+    });
+
+    function activateTab(group, selectedTab) {
+      group.tabs.forEach((tab) => {
+        const selected = tab === selectedTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      const [heading, description] = group.content[selectedTab.id];
+      group.panel.querySelector('h3').textContent = heading;
+      group.panel.querySelector('p').textContent = description;
+      group.panel.setAttribute('aria-labelledby', selectedTab.id);
+    }
+  </script>
+</body>
+</html>
