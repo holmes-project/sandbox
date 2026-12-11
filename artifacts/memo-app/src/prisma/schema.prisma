@@ -1,0 +1,27 @@
+// 接続URLは src/db.js で環境変数（DB_HOST 等）から組み立てて渡す
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement()) @map("Id")
+  userName String @unique(map: "uq_users_username") @map("UserName") @db.VarChar(16)
+  password String @map("Password") @db.VarChar(32)
+  memos    Memo[]
+
+  @@map("users")
+}
+
+model Memo {
+  id      Int    @id @default(autoincrement()) @map("Id")
+  content String @map("Content") @db.VarChar(16)
+  userId  Int    @map("UserId")
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade, map: "fk_memos_user")
+
+  @@map("memos")
+}

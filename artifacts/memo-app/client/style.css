@@ -1,0 +1,8 @@
+body { font-family: sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; }
+form, fieldset { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+fieldset { border: 1px solid #ccc; }
+input, button { padding: 6px; font-size: 14px; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.error { color: #c00; }
+pre { background: #f4f4f4; padding: 12px; white-space: pre-wrap; }

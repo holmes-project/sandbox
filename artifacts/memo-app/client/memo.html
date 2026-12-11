@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>メモAPI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>メモAPI <button id="logout">ログアウト</button></h1>
+
+  <fieldset><legend>一覧取得</legend>
+    <button id="list">GET /api/memos</button>
+  </fieldset>
+
+  <fieldset><legend>1件取得 / 削除</legend>
+    <input id="target-id" type="number" min="1" placeholder="ID">
+    <div class="row"><button id="get">取得</button><button id="delete">削除</button></div>
+  </fieldset>
+
+  <fieldset><legend>作成</legend>
+    <input id="new-content" maxlength="16" placeholder="内容（1〜16文字）">
+    <button id="create">作成</button>
+  </fieldset>
+
+  <fieldset><legend>更新</legend>
+    <div class="row">
+      <input id="edit-id" type="number" min="1" placeholder="ID">
+      <input id="edit-content" maxlength="16" placeholder="内容（1〜16文字）">
+    </div>
+    <button id="update">更新</button>
+  </fieldset>
+
+  <h2>結果</h2>
+  <pre id="out"></pre>
+  <script src="memo.js"></script>
+</body>
+</html>
