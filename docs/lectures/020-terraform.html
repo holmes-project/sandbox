@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terraformってなに？ Cloudflareを構築するメリット・デメリット</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   THEME — 色やフォントはここを変えるだけで全体が変わる
+   =========================================== */
+:root{
+  --stage-bg:#05070c;
+  --slide-bg:#0a0e16;
+  --panel:#111827;
+  --panel-2:#0c1220;
+  --line:#243049;
+  --text:#eef3ff;
+  --muted:#8c99b5;
+  --accent:#a48bff;   /* Terraform（主役） */
+  --cf:#f6821f;       /* Cloudflare */
+  --add:#2ee6a8;      /* 追加 */
+  --chg:#f4d03f;      /* 変更 */
+  --good:#2ee6a8;
+  --bad:#ff6b6b;
+  --font-display:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;
+  --font-body:'Zen Kaku Gothic New','Noto Sans CJK JP',sans-serif;
+  --font-code:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES (viewport-base.css)
+   =========================================== */
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-viewport{position:fixed;inset:0;overflow:hidden;background:var(--stage-bg,#000)}
+.deck-stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;background:var(--slide-bg,#fff)}
+.slide{position:absolute;inset:0;width:1920px;height:1080px;overflow:hidden;display:block;visibility:hidden;opacity:0;pointer-events:none;background:var(--slide-bg,#fff)}
+.slide.active,.slide.visible{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+img,video,canvas,svg{max-width:100%;max-height:100%}
+.deck-controls{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1000}
+@media print{
+  html,body{width:1920px;height:auto;overflow:visible;background:#fff}
+  .deck-viewport{position:static;overflow:visible;background:#fff}
+  .deck-stage{position:static;width:auto;height:auto;transform:none!important;background:none}
+  .slide{position:relative;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  .deck-controls{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.2s!important}
+}
+
+/* ===========================================
+   BACKGROUND
+   =========================================== */
+.slide{font-family:var(--font-body);color:var(--text)}
+.bg{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(600px 300px at 420px 460px, rgba(164,139,255,.08), transparent 70%),
+    radial-gradient(600px 300px at 1500px 460px, rgba(246,130,31,.06), transparent 70%),
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/48px 48px;}
+
+/* ===========================================
+   HEADER
+   =========================================== */
+.header{position:absolute;left:90px;top:36px;right:90px;display:flex;justify-content:space-between;align-items:flex-end}
+.kicker{font-family:var(--font-code);font-size:21px;letter-spacing:.18em;color:var(--accent);margin-bottom:6px}
+.kicker span{color:var(--muted)}
+h1.title{font-family:var(--font-display);font-weight:400;font-size:56px;line-height:1.05}
+h1.title em{font-style:normal;color:var(--accent)}
+h1.title .cf{color:var(--cf)}
+.btn{font-family:var(--font-body);font-weight:700;font-size:21px;color:var(--text);background:#141c2c;border:1.5px solid var(--line);border-radius:999px;padding:11px 22px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+
+/* ===========================================
+   HERO — Terraform をひとことで
+   =========================================== */
+.hero{position:absolute;left:90px;right:90px;top:156px;height:106px;border-radius:18px;background:linear-gradient(90deg,#1a1430,#121827 60%);border:2px solid rgba(164,139,255,.6);display:flex;align-items:center;padding:0 28px;gap:26px}
+.hero-l{flex:none;display:flex;flex-direction:column;gap:6px}
+.hero-l .lb{font-size:16px;font-weight:900;color:#140d2a;background:var(--accent);border-radius:7px;padding:3px 10px;align-self:flex-start}
+.hero-l .eq{font-family:var(--font-display);font-size:31px;color:var(--accent);line-height:1}
+.hero-msg{flex:1;font-size:26px;font-weight:900;line-height:1.42}
+.hero-msg mark{background:linear-gradient(transparent 62%,rgba(164,139,255,.42) 62%);color:#fff;padding:0 2px}
+.hero-msg small{font-size:16px;color:var(--muted);font-weight:700;margin-left:6px}
+.facts{flex:none;width:440px;border-radius:12px;background:#0c1220;border:1.5px solid #2a3858;padding:8px 14px;font-size:14px;font-weight:700;color:var(--muted);line-height:1.6}
+.facts b{color:#fff}
+
+/* ===========================================
+   FLOW — コード → plan → apply → Cloudflare
+   =========================================== */
+.f-h{position:absolute;left:90px;top:280px;right:90px;display:flex;align-items:center;gap:12px}
+.f-h b{font-size:21px;font-weight:900}
+.tabs{margin-left:auto;display:flex;gap:8px}
+.tab{border-radius:9px;background:#0c1220;border:1.5px solid #26324c;padding:5px 12px;font-size:15px;font-weight:900;color:var(--muted);cursor:pointer;transition:all .25s}
+.tab:hover{border-color:var(--accent)}
+.tab.on{border-color:var(--accent);color:#fff;background:#1a1430}
+
+.box{position:absolute;top:322px;height:318px;border-radius:16px;background:var(--panel);border:2px solid color-mix(in srgb,var(--k) 35%,#1f2a40);overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.box.act{border-color:var(--k);box-shadow:0 0 0 5px color-mix(in srgb,var(--k) 16%,transparent)}
+.bh{height:38px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0c1220;border-bottom:1px solid #1e2a42}
+.bh .no{width:24px;height:24px;border-radius:50%;background:var(--k);color:#0a0e16;font-family:var(--font-display);font-size:13px;display:flex;align-items:center;justify-content:center}
+.bh b{font-size:17px;font-weight:900}
+.bh span{margin-left:auto;font-family:var(--font-code);font-size:12.5px;color:var(--muted)}
+.b-code{left:90px;width:520px;--k:var(--accent)}
+.b-term{left:640px;width:500px;--k:var(--accent)}
+.b-cf{left:1240px;width:590px;--k:var(--cf)}
+
+/* コード */
+.code{padding:6px 0;font-family:var(--font-code);font-size:14.5px;line-height:19.5px;white-space:pre;color:#c9d4ee}
+.code .ln{padding:0 14px;border-left:4px solid transparent;transition:all .3s}
+.code .ln.hide{display:none}
+.code .ln.new{background:rgba(46,230,168,.14);border-left-color:var(--add)}
+.code .ln.hl{background:rgba(164,139,255,.14);border-left-color:var(--accent)}
+.code .k{color:#d7a6ff}.code .s{color:#a5e8a0}.code .t{color:#9ecbff}.code .c{color:#5f6c88}
+
+/* ターミナル */
+.term{padding:10px 14px;font-family:var(--font-code);font-size:14.5px;line-height:1.6;white-space:pre-wrap;color:#d7def0;height:280px;overflow:hidden}
+.term .p{color:var(--accent)}
+.term .cmd{color:#fff;font-weight:700}
+.term .ad{color:var(--add)}
+.term .ch{color:var(--chg)}
+.term .dim{color:#64708c;font-family:var(--font-body);font-weight:700}
+.term .ok{color:var(--good);font-weight:700}
+.caret{display:inline-block;width:9px;height:17px;background:#fff;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* API 矢印 */
+.api{position:absolute;left:1140px;top:430px;width:100px;text-align:center}
+.api .ar{font-size:30px;color:#3d4a68;transition:color .3s}
+.api small{display:block;font-size:13px;font-weight:900;color:var(--muted);line-height:1.35}
+.api.on .ar{color:var(--cf);animation:nudge .5s ease-in-out infinite alternate}
+.api.on small{color:var(--cf)}
+@keyframes nudge{to{transform:translateX(6px)}}
+
+/* Cloudflare ダッシュボード */
+.dash{padding:12px 14px}
+.crumb{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:8px}
+.crumb b{color:#fff}
+.dt{width:100%;border-collapse:collapse;border-radius:8px;overflow:hidden}
+.dt th,.dt td{font-size:15px;font-weight:700;padding:8px 10px;text-align:left;border-bottom:1px solid #1f2a40;white-space:nowrap}
+.dt th{background:#16202f;color:var(--muted);font-size:13.5px}
+.dt td.mono{font-family:var(--font-code);font-size:14px}
+.dt tr.new td{background:rgba(46,230,168,.16);animation:fadeIn .5s}
+.dt tr.chg td{background:rgba(244,208,63,.14)}
+@keyframes fadeIn{from{opacity:0}}
+.px{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:900;padding:2px 9px;border-radius:999px}
+.px.on{background:rgba(246,130,31,.18);color:var(--cf)}
+.px.off{background:#1b2538;color:#9aa6bd}
+.empty{font-size:14.5px;color:#4d5a77;font-weight:700;text-align:center;padding:26px 0}
+.hand{margin-top:10px;display:none;align-items:center;gap:10px;border-radius:10px;padding:8px 12px;background:#2a1216;border:1.5px solid rgba(255,107,107,.5);font-size:14.5px;font-weight:900;color:#ffc9c9}
+.hand.on{display:flex}
+
+/* キャプション */
+.cap{position:absolute;left:90px;right:90px;top:652px;height:62px;border-radius:14px;background:#151027;border:1.5px solid rgba(164,139,255,.4);display:flex;align-items:center;gap:14px;padding:0 20px}
+.cap .no{flex:none;font-size:14px;font-weight:900;color:#140d2a;background:var(--accent);border-radius:7px;padding:3px 10px}
+.cap p{font-size:20px;font-weight:700;line-height:1.4;transition:opacity .25s}
+.cap p b{color:var(--accent);font-weight:900}
+.cap p.fade{opacity:0}
+
+/* ===========================================
+   PROS / CONS
+   =========================================== */
+.pc{position:absolute;left:90px;right:90px;top:730px;height:314px;display:flex;gap:18px}
+.col{flex:1;border-radius:16px;padding:12px 16px;border:1.5px solid}
+.col.good{background:#0b1a16;border-color:rgba(46,230,168,.45)}
+.col.bad{background:#1d1013;border-color:rgba(255,107,107,.45)}
+.col h4{font-size:20px;font-weight:900;margin-bottom:6px;display:flex;align-items:baseline;gap:10px}
+.col h4 small{font-size:14px;color:var(--muted);font-weight:700}
+.col.good h4{color:var(--good)}.col.bad h4{color:var(--bad)}
+.it{display:flex;gap:10px;padding:6px 10px;border-radius:9px;border:1.5px solid transparent;transition:all .3s}
+.it i{font-style:normal;flex:none;font-size:17px;line-height:1.4}
+.it b{display:block;font-size:16.5px;font-weight:900;line-height:1.35}
+.it small{display:block;font-size:13.5px;color:var(--muted);font-weight:700;line-height:1.45}
+.col.good .it.on{border-color:var(--good);background:rgba(46,230,168,.09)}
+.col.bad .it.on{border-color:var(--bad);background:rgba(255,107,107,.09)}
+
+/* ===========================================
+   ENTRANCE
+   =========================================== */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.slide.visible .reveal{opacity:1;transform:none}
+.slide.visible .d1{transition-delay:.05s}.slide.visible .d2{transition-delay:.2s}
+.slide.visible .d3{transition-delay:.35s}.slide.visible .d4{transition-delay:.5s}
+
+/* ===========================================
+   INLINE EDITING
+   =========================================== */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}
+.edit-toggle{position:fixed;top:16px;left:16px;z-index:10001;width:44px;height:44px;border-radius:50%;border:1px solid #33415f;background:#141c2c;color:#fff;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+.edit-toggle.active{background:var(--accent);color:#140d2a}
+body.editing [data-edit]{outline:1.5px dashed rgba(164,139,255,.6);outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="編集モード (E)">✏️</button>
+
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+<section class="slide active visible" id="slide">
+  <div class="bg"></div>
+
+  <!-- === HEADER === -->
+  <header class="header reveal d1">
+    <div>
+      <div class="kicker" data-edit>TERRAFORM <span>／ インフラをコードで作る（IaC）</span></div>
+      <h1 class="title" data-edit><em>Terraform</em>ってなに？ <span class="cf">Cloudflare</span>で使うと？</h1>
+    </div>
+    <button class="btn" id="btnPlay">⏸ 一時停止</button>
+  </header>
+
+  <!-- === HERO === -->
+  <div class="hero reveal d2">
+    <div class="hero-l"><span class="lb">ひとことで言うと</span><span class="eq">Terraform ＝</span></div>
+    <div class="hero-msg" data-edit>サーバやDNSなどの設定を<mark>「コード」で書き</mark>、<br>そのとおりに<mark>自動で作ってくれる道具</mark><small>（IaC：Infrastructure as Code）</small></div>
+    <div class="facts" data-edit>🏢 <b>HashiCorp 社</b>（現在は IBM 傘下）が開発<br>🧩 <b>プロバイダ</b>という部品で AWS・Cloudflare などに対応<br>📜 互換のオープンソース版 <b>OpenTofu</b> もある</div>
+  </div>
+
+  <!-- === FLOW === -->
+  <div class="f-h reveal d3"><b>しくみ：コードを書く → plan で確認 → apply で Cloudflare に反映</b><div class="tabs" id="tabs"></div></div>
+
+  <div class="box b-code reveal d3" id="bCode">
+    <div class="bh"><span class="no">1</span><b>コードを書く</b><span>main.tf</span></div>
+    <div class="code" id="code"></div>
+  </div>
+
+  <div class="box b-term reveal d3" id="bTerm">
+    <div class="bh"><span class="no">2</span><b>確認して実行</b><span>ターミナル</span></div>
+    <div class="term" id="term"></div>
+  </div>
+
+  <div class="api reveal d3" id="api"><span class="ar">▶</span><small>API で<br>自動設定</small></div>
+
+  <div class="box b-cf reveal d3" id="bCf">
+    <div class="bh"><span class="no">3</span><b>Cloudflare に反映</b><span>ダッシュボード</span></div>
+    <div class="dash">
+      <div class="crumb">☁️ <b>example.com</b> › DNS › レコード</div>
+      <div id="dns"></div>
+      <div class="hand" id="hand">👤 だれかがダッシュボードで<b>手作業で変更</b>した！（コードはそのまま）</div>
+    </div>
+  </div>
+
+  <div class="cap reveal d4"><span class="no" id="capNo">場面1</span><p id="capTx"></p></div>
+
+  <!-- === PROS / CONS === -->
+  <div class="pc reveal d4">
+    <div class="col good">
+      <h4>👍 メリット<small>Cloudflare を Terraform で構築すると</small></h4>
+      <div class="it" data-k="m1"><i>📝</i><div><b>設定がコードとして残る</b><small>何をどう設定したか一目でわかる。Git で履歴・レビューもできる</small></div></div>
+      <div class="it" data-k="m2"><i>🔍</i><div><b>反映前に plan で確認できる</b><small>「何が増える・変わる・消える」が事前にわかり、ミスを防げる</small></div></div>
+      <div class="it" data-k="m3"><i>📋</i><div><b>同じ設定をすばやく再現・量産</b><small>本番と検証環境、複数ドメインに同じ WAF ルールなど</small></div></div>
+      <div class="it" data-k="m4"><i>🤝</i><div><b>Cloudflare 公式のプロバイダがある</b><small>DNS・WAF・Workers・Zero Trust など幅広く管理。AWS などとも同じ書き方</small></div></div>
+    </div>
+    <div class="col bad">
+      <h4>👎 デメリット<small>気をつけたいこと</small></h4>
+      <div class="it" data-k="d1"><i>📚</i><div><b>覚えることが多い</b><small>HCL の書き方・state・plan/apply など。設定1つだけなら手作業の方が早い</small></div></div>
+      <div class="it" data-k="d2"><i>🔀</i><div><b>手作業と混ぜると「ずれ」が起きる</b><small>ダッシュボードで直すとコードと食い違う。「変更はコードで」のルールが必要</small></div></div>
+      <div class="it" data-k="d3"><i>🔐</i><div><b>state ファイルと API トークンの管理</b><small>実物の状態を記録するファイル。なくすと困り、秘密情報も入るので安全な保管場所が必要</small></div></div>
+      <div class="it" data-k="d4"><i>🔄</i><div><b>プロバイダの大きな更新で書き換えが必要なことも</b><small>例：Cloudflare の v4→v5 では名前や書き方が変わった（移行ツールあり）</small></div></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+/* ===========================================
+   STAGE SCALING
+   =========================================== */
+const stage = document.getElementById('deckStage');
+function fit(){
+  const f = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `translate(${(innerWidth-1920*f)/2}px,${(innerHeight-1080*f)/2}px) scale(${f})`;
+}
+fit(); addEventListener('resize', fit);
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ===========================================
+   CODE — main.tf（Cloudflare プロバイダ v5 の書き方）
+   g：行のグループ（www は最初から、api は場面2で追加）
+   =========================================== */
+const CODE = [
+  ['base', '<c># www.example.com を作る</c>'],
+  ['www',  '<k>resource</k> <s>"cloudflare_dns_record"</s> <s>"www"</s> {'],
+  ['www',  '  zone_id = var.zone_id'],
+  ['www',  '  name    = <s>"www"</s>'],
+  ['www',  '  type    = <s>"A"</s>'],
+  ['www',  '  content = <s>"203.0.113.10"</s>'],
+  ['wwwp', '  proxied = <t>true</t>   <c># Cloudflare 経由</c>'],
+  ['www',  '  ttl     = 1'],
+  ['www',  '}'],
+  ['api',  '<k>resource</k> <s>"cloudflare_dns_record"</s> <s>"api"</s> {'],
+  ['api',  '  zone_id = var.zone_id'],
+  ['api',  '  name    = <s>"api"</s>  <c># …以下 www と同様</c>'],
+  ['api',  '}']
+];
+$('code').innerHTML = CODE.map(([g, l]) =>
+  `<div class="ln" data-g="${g}">${l.replace(/<([kstc])>/g,'<span class="$1">').replace(/<\/[kstc]>/g,'</span>')}</div>`).join('');
+function codeState(showApi, newApi, hlProxy){
+  document.querySelectorAll('#code .ln').forEach(l => {
+    const g = l.dataset.g;
+    l.classList.toggle('hide', g === 'api' && !showApi);
+    l.classList.toggle('new', g === 'api' && newApi);
+    l.classList.toggle('hl', g === 'wwwp' && hlProxy);
+  });
+}
+
+/* ===========================================
+   DASHBOARD — Cloudflare 側の DNS レコード
+   =========================================== */
+function dash(rows){
+  if (!rows.length){ $('dns').innerHTML = '<div class="empty">（まだレコードはありません）</div>'; return; }
+  $('dns').innerHTML = '<table class="dt"><tr><th>タイプ</th><th>名前</th><th>内容</th><th>プロキシ</th></tr>' +
+    rows.map(r => `<tr class="${r.cls || ''}"><td>A</td><td class="mono">${r.name}</td><td class="mono">203.0.113.${r.ip}</td><td>${r.px ? '<span class="px on">☁️ プロキシ済み</span>' : '<span class="px off">☁ DNSのみ</span>'}</td></tr>`).join('') + '</table>';
+}
+
+/* ===========================================
+   TERMINAL
+   =========================================== */
+const PR = '<span class="p">$</span> ';
+let buf = '';
+function tShow(extra=''){ $('term').innerHTML = buf + extra; }
+async function tType(cmd, t){
+  for (let i = 0; i <= cmd.length; i++){ tShow(PR + `<span class="cmd">${cmd.slice(0,i)}</span><span class="caret"></span>`); await sleep(45, t); }
+  buf += PR + `<span class="cmd">${cmd}</span>\n`; tShow(); await sleep(300, t);
+}
+async function tOut(lines, t){ for (const l of lines){ buf += l + '\n'; tShow(); await sleep(260, t); } }
+
+/* ===========================================
+   SCENES — 3つの場面（文言はここで編集）
+   lit：下のメリット・デメリットで光らせる項目
+   =========================================== */
+let token = 0, cur = 0, playing = true;
+const sleep = (ms, t) => new Promise((res, rej) => setTimeout(() => t === token ? res() : rej('stop'), ms));
+function act(ids){ ['bCode','bTerm','bCf'].forEach(b => $(b).classList.toggle('act', ids.includes(b))); }
+function api(on){ $('api').classList.toggle('on', on); }
+
+const SCENES = [
+  { tab:'① はじめて作る', lit:['m1','m2','d1'],
+    cap:'DNS レコードを <b>コードで書き</b>、<b>terraform plan</b> で「1つ追加される」ことを確認してから <b>apply</b>。Terraform が Cloudflare の API を使って自動で作ります。',
+    init(){ codeState(false,false,false); dash([]); },
+    async run(t){
+      act(['bCode']); await sleep(1400, t);
+      act(['bTerm']); await tType('terraform plan', t);
+      await tOut(['<span class="ad">  + cloudflare_dns_record.www</span> を作成します', '<span class="ad">Plan: 1 to add</span>, 0 to change, 0 to destroy.', '<span class="dim">↑ 実行前に「何が起きるか」がわかる</span>'], t);
+      await sleep(900, t);
+      await tType('terraform apply', t);
+      api(true); act(['bTerm','bCf']); await sleep(900, t);
+      dash([{ name:'www', ip:10, px:true, cls:'new' }]); api(false);
+      await tOut(['<span class="ok">Apply complete! Resources: 1 added.</span>'], t);
+      act(['bCf']);
+    }},
+  { tab:'② 追加・量産する', lit:['m1','m3','m4'],
+    cap:'レコードを増やすときは、<b>コードを数行足して</b> plan → apply するだけ。同じ書き方で <b>別ドメイン・別環境にもすぐ再現</b>できます。',
+    init(){ codeState(false,false,false); dash([{ name:'www', ip:10, px:true }]); },
+    async run(t){
+      act(['bCode']); await sleep(600, t);
+      codeState(true,true,false); await sleep(1500, t);
+      act(['bTerm']); await tType('terraform plan', t);
+      await tOut(['<span class="ad">  + cloudflare_dns_record.api</span> を作成します', '<span class="ad">Plan: 1 to add</span>, 0 to change, 0 to destroy.', '<span class="dim">↑ www は変更なし。増えた分だけ反映</span>'], t);
+      await sleep(800, t);
+      await tType('terraform apply', t);
+      api(true); act(['bTerm','bCf']); await sleep(900, t);
+      dash([{ name:'www', ip:10, px:true }, { name:'api', ip:11, px:true, cls:'new' }]); api(false);
+      await tOut(['<span class="ok">Apply complete! Resources: 1 added.</span>'], t);
+      act(['bCf']);
+    }},
+  { tab:'③ 手作業で変えると…', lit:['m2','d2','d3'],
+    cap:'ダッシュボードで手作業で変えると、<b>コードと実物がずれ（ドリフト）</b>ます。plan で気づけますが、<b>「変更はコードで」</b>というチームのルールが大切です。',
+    init(){ codeState(true,false,false); dash([{ name:'www', ip:10, px:true }, { name:'api', ip:11, px:true }]); },
+    async run(t){
+      act(['bCf']); await sleep(900, t);
+      dash([{ name:'www', ip:10, px:false, cls:'chg' }, { name:'api', ip:11, px:true }]); $('hand').classList.add('on');
+      await sleep(1800, t);
+      act(['bTerm','bCode']); codeState(true,false,true);
+      await tType('terraform plan', t);
+      await tOut(['<span class="ch">  ~ cloudflare_dns_record.www</span> を変更します', '<span class="ch">      proxied: false → true</span>', '<span class="ch">Plan: 0 to add, 1 to change</span>, 0 to destroy.', '<span class="dim">↑ コード（true）に戻そうとする！</span>'], t);
+      act(['bTerm']);
+    }}
+];
+SCENES.forEach((s, i) => {
+  const d = document.createElement('div'); d.className = 'tab'; d.textContent = s.tab;
+  d.onclick = () => play(i); $('tabs').appendChild(d);
+});
+
+/* ===========================================
+   PLAYER
+   =========================================== */
+async function play(i){
+  const t = ++token; cur = i; const s = SCENES[i];
+  [...$('tabs').children].forEach((el, j) => el.classList.toggle('on', j === i));
+  document.querySelectorAll('.it').forEach(el => el.classList.toggle('on', s.lit.includes(el.dataset.k)));
+  $('capNo').textContent = '場面' + (i + 1);
+  const tx = $('capTx'); tx.classList.add('fade');
+  setTimeout(() => { tx.innerHTML = s.cap; tx.classList.remove('fade'); }, 180);
+  buf = ''; tShow(PR + '<span class="caret"></span>'); api(false); act([]);
+  $('hand').classList.remove('on'); s.init();
+  try{
+    await sleep(700, t);
+    await s.run(t);
+    await sleep(4200, t);
+    if (playing) play((i + 1) % SCENES.length);
+  }catch(e){ /* 中断 */ }
+}
+function setPlaying(v){
+  playing = v; $('btnPlay').textContent = v ? '⏸ 一時停止' : '▶ 再生';
+  if (v) play((cur + 1) % SCENES.length); else token++;
+}
+$('btnPlay').onclick = () => setPlaying(!playing);
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('editing')) return;
+  if (e.key === ' '){ e.preventDefault(); setPlaying(!playing); }
+  if (e.key === 'ArrowRight') play((cur + 1) % SCENES.length);
+  if (e.key === 'ArrowLeft') play((cur - 1 + SCENES.length) % SCENES.length);
+});
+
+/* ===========================================
+   INLINE EDITING（E キー or 左上ホバー、Ctrl+S で保存）
+   =========================================== */
+(function(){
+  const hz = $('editHotzone'), bt = $('editToggle'); let hide;
+  const sh = () => { clearTimeout(hide); bt.classList.add('show'); };
+  const later = () => { hide = setTimeout(() => bt.classList.remove('show'), 400); };
+  hz.addEventListener('mouseenter', sh); hz.addEventListener('mouseleave', later);
+  bt.addEventListener('mouseenter', sh); bt.addEventListener('mouseleave', later);
+  const toggle = () => {
+    const on = document.body.classList.toggle('editing');
+    bt.classList.toggle('active', on);
+    document.querySelectorAll('[data-edit], .it div').forEach(el => el.contentEditable = on);
+  };
+  bt.onclick = toggle;
+  addEventListener('keydown', e => {
+    const ed = document.activeElement && document.activeElement.isContentEditable;
+    if ((e.key === 'e' || e.key === 'E') && !ed) toggle();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's'){
+      e.preventDefault();
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], {type:'text/html'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = 'terraform.html'; a.click();
+    }
+  });
+})();
+
+/* 起動 */
+dash([]); codeState(false,false,false);
+setTimeout(() => play(0), 900);
+</script>
+</body>
+</html>
